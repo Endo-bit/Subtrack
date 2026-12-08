@@ -1,1 +1,1 @@
-recibos,recordatorio renovación,pagos recurrentes,presupuesto,prueba gratis,privacidad,csv,iva
+cancelar,gestor,pago,recurrente,gasto,recibo,presupuesto,ahorro,prueba,gratis,ticket,widget,mensual
