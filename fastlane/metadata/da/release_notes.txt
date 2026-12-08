@@ -1,15 +1,3 @@
-Nyt i denne version
-- Abonnementskvittering: del en kvittering med alle dine abonnementer, årets total, hvad du har betalt indtil nu, og hvor mange arbejdstimer det koster.
-- Prisstigningsradar: Subslip opdager, når en tjeneste hæver prisen, og opdaterer dine totaler med ét tryk.
-- Rotér i stedet for at stable: se, hvor meget du sparer med én streamingtjeneste ad gangen.
-- Billigere eller gratis alternativer til dine tjenester: gratisplaner, familieabonnementer og bibliotekstjenester.
-- Hvert abonnement viser nu, hvad det har kostet dig indtil nu.
-- Et kort månedligt overblik den 1.: månedens total og hvad der fornyes.
-- Tilføj dine første abonnementer med ét tryk.
-- Vælg lyst, mørkt eller automatisk udseende i Indstillinger.
-- Subslip taler nu 20 sprog.
-
-Fejlrettelser
-- Påmindelser kommer nu af sig selv, også hvis du ikke åbner Subslip i lang tid.
-- Meddelelser på betalingsdagen erstatter ikke længere den påmindelse på forhånd, du har valgt.
-- Rettet: påmindelser kunne mangle eller blive dobbelt efter redigering af abonnementer.
+- Reminders are now hard to miss: they play a sound and put a red badge on the Subslip icon, even when you haven't opened the app in weeks.
+- New Sunday heads-up: on Sunday evening, see what will be charged in the coming week.
+- Settings now shows when your next reminder is due, with a button to send a test notification.

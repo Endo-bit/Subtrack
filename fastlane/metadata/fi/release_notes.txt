@@ -1,15 +1,3 @@
-Uutta tässä versiossa
-- Tilauskuitti: jaa kuitti kaikista tilauksistasi, vuoden summasta, tähän mennessä maksetusta ja siitä, montako työtuntia ne maksavat.
-- Hinnannousututka: Subslip huomaa, kun palvelu nostaa hintaa, ja päivittää summat yhdellä napautuksella.
-- Kierrätä, älä kasaa: näe, paljonko säästäisit pitämällä yhden suoratoistopalvelun kerrallaan.
-- Halvempia tai ilmaisia vaihtoehtoja palveluillesi: ilmaistasot, perhetilaukset ja kirjastojen palvelut.
-- Jokainen tilaus näyttää nyt, paljonko se on tähän mennessä maksanut.
-- Lyhyt kuukausikooste kuun 1. päivä: kuukauden summa ja mitä uusiutuu.
-- Lisää ensimmäiset tilauksesi yhdellä napautuksella.
-- Valitse vaalea, tumma tai automaattinen ulkoasu asetuksista.
-- Subslip puhuu nyt 20 kieltä.
-
-Virheiden korjaukset
-- Muistutukset tulevat nyt itsestään, vaikka et avaisi Subslipiä pitkään aikaan.
-- Laskutuspäivän ilmoitukset eivät enää korvaa valitsemaasi etukäteismuistutusta.
-- Korjattu: muistutuksia saattoi puuttua tai ne saattoivat tulla kahdesti tilausten muokkaamisen jälkeen.
+- Reminders are now hard to miss: they play a sound and put a red badge on the Subslip icon, even when you haven't opened the app in weeks.
+- New Sunday heads-up: on Sunday evening, see what will be charged in the coming week.
+- Settings now shows when your next reminder is due, with a button to send a test notification.

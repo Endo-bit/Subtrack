@@ -1,15 +1,3 @@
-Baru di versi ini
-- Struk langganan: bagikan struk berisi semua langgananmu, total setahun, yang sudah kamu bayar, dan berapa jam kerja biayanya.
-- Radar kenaikan harga: Subslip tahu saat layanan menaikkan harga dan memperbarui totalmu dengan sekali ketuk.
-- Bergantian, jangan ditumpuk: lihat berapa yang bisa kamu hemat dengan satu layanan streaming dalam satu waktu.
-- Pilihan lebih murah atau gratis untuk layanan yang kamu bayar: paket gratis, paket keluarga, dan layanan perpustakaan.
-- Setiap langganan kini menampilkan berapa biaya yang sudah kamu keluarkan.
-- Ringkasan bulanan singkat setiap tanggal 1: total bulan ini dan yang akan diperpanjang.
-- Tambahkan langganan pertamamu dengan sekali ketuk.
-- Pilih tampilan terang, gelap, atau otomatis di Pengaturan.
-- Subslip kini tersedia dalam 20 bahasa.
-
-Perbaikan bug
-- Pengingat kini datang otomatis, meski Anda tidak membuka Subslip dalam waktu lama.
-- Pemberitahuan di hari tagihan tidak lagi menggeser pengingat sebelumnya yang Anda pilih.
-- Diperbaiki: pengingat bisa hilang atau terduplikasi setelah mengedit langganan.
+- Reminders are now hard to miss: they play a sound and put a red badge on the Subslip icon, even when you haven't opened the app in weeks.
+- New Sunday heads-up: on Sunday evening, see what will be charged in the coming week.
+- Settings now shows when your next reminder is due, with a button to send a test notification.
