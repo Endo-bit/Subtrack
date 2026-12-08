@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { GraduationCap, LayoutGrid, MessageSquare, Share2, ShieldCheck } from 'lucide-react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { FeedbackModal } from '@/components/FeedbackModal';
 import { ShareSummarySheet } from '@/components/ShareSummarySheet';
@@ -13,6 +13,7 @@ import { Language, LANGUAGES, VatMode } from '@/types/subscription';
 import { CURRENCIES, CurrencyCode } from '@/utils/currency';
 import { track } from '@/utils/analytics';
 import { proPriceSummary } from '@/utils/proPricing';
+import { getScheduledReminderSummary, sendTestNotification } from '@/utils/notifications';
 import { widgetDiagnostics } from '@/utils/widget';
 
 export default function SettingsScreen() {
@@ -39,6 +40,12 @@ export default function SettingsScreen() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  // What the OS actually has queued, so "are my reminders coming?" has a visible answer.
+  const [queued, setQueued] = useState<{ count: number; next: Date | null } | null>(null);
+  useEffect(() => {
+    if (notificationPermission !== 'granted') return;
+    getScheduledReminderSummary().then(setQueued).catch(() => {});
+  }, [notificationPermission, reminderDays]);
   // Storefront-localized, straight from the store. Null until the offering loads, or forever in
   // Expo Go / on a device with no store access — the blurb alone still reads fine without it.
   const priceSummary = proPriceSummary(proPriceOptions, t);
@@ -220,6 +227,20 @@ export default function SettingsScreen() {
             </Text>
           )}
         </Pressable>
+        {notificationPermission === 'granted' && reminderDays > 0 && (
+          <View style={[styles.reminderStatus, { backgroundColor: cardBg }]}>
+            <Text style={[styles.reminderStatusText, { color: textCol }]}>
+              {queued?.next
+                ? t.nextReminderLine
+                    .replace('{date}', queued.next.toLocaleDateString(locale, { day: 'numeric', month: 'short' }))
+                    .replace('{n}', String(queued.count))
+                : t.noRemindersScheduled}
+            </Text>
+            <Pressable onPress={() => sendTestNotification(t).catch(() => {})} hitSlop={8}>
+              <Text style={styles.notificationsOffText}>{t.testNotificationBtn}</Text>
+            </Pressable>
+          </View>
+        )}
 
         {/* Data (Pro) */}
         <View style={styles.group}>
@@ -458,6 +479,8 @@ const styles = StyleSheet.create({
   dangerText: { color: '#D64545' },
   notificationsOnText: { color: theme.success, fontWeight: '700' },
   notificationsOffText: { color: theme.accent, fontWeight: '700' },
+  reminderStatus: { borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12, marginTop: 8, gap: 8 },
+  reminderStatusText: { fontSize: 13, opacity: 0.75 },
   badge: {
     backgroundColor: theme.accentSoft,
     color: theme.accent,

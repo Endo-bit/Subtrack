@@ -296,4 +296,11 @@ export const ru: Strings = {
   themeSystem: "Автоматически",
   themeLight: "Светлое",
   themeDark: "Тёмное",
+  testNotificationBtn: "Отправить тестовое уведомление",
+  testNotificationTitle: "Напоминания Subslip включены",
+  testNotificationBody: "Так будет выглядеть напоминание перед списанием.",
+  nextReminderLine: "Следующее напоминание {date} · запланировано: {n}",
+  noRemindersScheduled: "Пока нет запланированных напоминаний",
+  weekAheadTitle: "Продлятся на этой неделе: {n}",
+  weekAheadBody: "{total} за следующие 7 дней. Всё ещё пользуетесь всеми?",
 };

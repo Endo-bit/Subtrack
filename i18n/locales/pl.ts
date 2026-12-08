@@ -296,4 +296,11 @@ export const pl: Strings = {
   themeSystem: "Automatyczny",
   themeLight: "Jasny",
   themeDark: "Ciemny",
+  testNotificationBtn: "Wyślij powiadomienie testowe",
+  testNotificationTitle: "Przypomnienia Subslip są włączone",
+  testNotificationBody: "Tak będzie wyglądać przypomnienie przed płatnością.",
+  nextReminderLine: "Następne przypomnienie {date} · zaplanowane: {n}",
+  noRemindersScheduled: "Brak zaplanowanych przypomnień",
+  weekAheadTitle: "Odnawiają się w tym tygodniu: {n}",
+  weekAheadBody: "{total} w ciągu 7 dni. Nadal korzystasz ze wszystkich?",
 };

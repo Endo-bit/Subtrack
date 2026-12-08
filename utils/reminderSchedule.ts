@@ -21,7 +21,8 @@ export type ReminderKind =
   | 'trialBefore'
   | 'trialEnd'
   | 'trialFollowUp'
-  | 'monthlyDigest';
+  | 'monthlyDigest'
+  | 'weekAhead';
 
 const REMINDER_KINDS: ReminderKind[] = [
   'before',
@@ -30,6 +31,7 @@ const REMINDER_KINDS: ReminderKind[] = [
   'trialEnd',
   'trialFollowUp',
   'monthlyDigest',
+  'weekAhead',
 ];
 
 export type ReminderPayload = {
@@ -50,6 +52,11 @@ export type ReminderCandidate = {
 /** Reminders and billing-day alerts land mid-morning; the trial follow-up an hour later so it reads as its own beat. */
 export const REMINDER_HOUR = 9;
 export const TRIAL_FOLLOW_UP_HOUR = 10;
+/** The week-ahead heads-up lands on Sunday evening, when people plan the week. */
+export const WEEK_AHEAD_HOUR = 18;
+/** How many Sundays ahead get one queued (each spends a slot of the 64-notification budget). */
+export const WEEK_AHEAD_WEEKS = 4;
+
 /** The monthly digest lands on the 1st, after the morning's billing reminders. */
 export const MONTHLY_DIGEST_HOUR = 11;
 
@@ -232,6 +239,51 @@ export function buildMonthlyDigestCandidates(
         .replace('{total}', formatMoney(total, displayCurrency)),
       body: t.digestNotificationBody.replace('{n}', String(renewals)),
       data: { kind: 'monthlyDigest', subscriptionId: '' },
+    });
+  }
+  return out;
+}
+
+/**
+ * A Sunday-evening heads-up for the week ahead: how many subscriptions renew in the next seven
+ * days and what that adds up to. A subscription tracker isn't opened daily, so this is the
+ * recurring, low-effort reason to look, and it only fires when something actually renews.
+ */
+export function buildWeekAheadCandidates(
+  subscriptions: Subscription[],
+  reminderDays: 0 | 1 | 3 | 7,
+  t: Strings,
+  displayCurrency: CurrencyCode,
+  convert: ConvertFn,
+  now: number = Date.now(),
+): ReminderCandidate[] {
+  if (reminderDays === 0) return [];
+  const out: ReminderCandidate[] = [];
+  const today = new Date(now);
+  const firstSunday = addDays(today, (7 - today.getDay()) % 7);
+  for (let i = 0; i < WEEK_AHEAD_WEEKS; i++) {
+    const sunday = atHour(addDays(firstSunday, i * 7), WEEK_AHEAD_HOUR);
+    if (sunday.getTime() <= now) continue;
+    const from = addDays(atHour(sunday, 0), 1);
+    const until = addDays(from, 7);
+    let renewals = 0;
+    let total = 0;
+    for (const s of subscriptions) {
+      if (s.isCancelled) continue;
+      const next = computeNextBillingFromStart(new Date(s.startedAt ?? s.nextBillingDate), s.billingCycle, from);
+      if (next.getTime() >= until.getTime()) continue;
+      // A charge that falls inside a free trial never happens.
+      if (s.trialEndsAt && next.getTime() < new Date(s.trialEndsAt).getTime()) continue;
+      renewals++;
+      total += convert(s.defaultPrice, s.currency);
+    }
+    if (renewals === 0 || total <= 0) continue;
+    out.push({
+      key: `week|weekAhead|${dayKey(sunday)}`,
+      date: sunday,
+      title: t.weekAheadTitle.replace('{n}', String(renewals)),
+      body: t.weekAheadBody.replace('{total}', formatMoney(total, displayCurrency)),
+      data: { kind: 'weekAhead', subscriptionId: '' },
     });
   }
   return out;

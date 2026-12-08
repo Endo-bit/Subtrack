@@ -4,6 +4,7 @@ import { Href, router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { PostHogProvider } from 'posthog-react-native';
 import React, { useEffect } from 'react';
+import { AppState } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { LaunchOverlay } from '@/components/LaunchOverlay';
@@ -11,7 +12,7 @@ import { SubTrackProvider } from '@/context/SubTrackContext';
 import { posthog, track } from '@/utils/analytics';
 import { ensureReminderRefreshRegistered } from '@/utils/backgroundReminders';
 import { installGlobalErrorHandler } from '@/utils/crashReporting';
-import { parseReminderPayload } from '@/utils/notifications';
+import { clearBadge, parseReminderPayload } from '@/utils/notifications';
 
 SplashScreen.preventAutoHideAsync();
 installGlobalErrorHandler();
@@ -33,6 +34,12 @@ export default function RootLayout() {
     SplashScreen.hideAsync().catch(() => {});
     track.appOpened();
     ensureReminderRefreshRegistered().catch(() => {});
+    // Opening the app answers whatever the red badge was pointing at.
+    clearBadge();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') clearBadge();
+    });
+    return () => sub.remove();
   }, []);
 
   // Tapping a billing reminder should land on the subscription it's about, not just the
@@ -44,6 +51,10 @@ export default function RootLayout() {
       const payload = parseReminderPayload(response.notification.request.content.data);
       track.notificationOpened(payload?.kind ?? 'other');
       if (!payload || payload.kind === 'trialFollowUp') return;
+      if (payload.kind === 'weekAhead') {
+        router.push('/calendar');
+        return;
+      }
       if (payload.kind === 'monthlyDigest') {
         router.push('/');
         return;

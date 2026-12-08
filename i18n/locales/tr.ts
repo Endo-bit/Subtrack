@@ -296,4 +296,11 @@ export const tr: Strings = {
   themeSystem: "Otomatik",
   themeLight: "Açık",
   themeDark: "Koyu",
+  testNotificationBtn: "Test bildirimi gönder",
+  testNotificationTitle: "Subslip hatırlatıcıları açık",
+  testNotificationBody: "Bir ödemeden önce hatırlatıcı böyle görünecek.",
+  nextReminderLine: "Sonraki hatırlatıcı {date} · {n} planlandı",
+  noRemindersScheduled: "Henüz planlanmış hatırlatıcı yok",
+  weekAheadTitle: "Bu hafta yenilenenler: {n}",
+  weekAheadBody: "Önümüzdeki 7 günde {total}. Hâlâ hepsini kullanıyor musun?",
 };

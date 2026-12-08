@@ -296,4 +296,11 @@ export const it: Strings = {
   themeSystem: "Automatico",
   themeLight: "Chiaro",
   themeDark: "Scuro",
+  testNotificationBtn: "Invia una notifica di prova",
+  testNotificationTitle: "I promemoria di Subslip sono attivi",
+  testNotificationBody: "Ecco come apparirà un promemoria prima di un addebito.",
+  nextReminderLine: "Prossimo promemoria {date} · {n} programmati",
+  noRemindersScheduled: "Nessun promemoria programmato",
+  weekAheadTitle: "Si rinnovano questa settimana: {n}",
+  weekAheadBody: "{total} nei prossimi 7 giorni. Li usi ancora tutti?",
 };

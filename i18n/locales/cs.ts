@@ -296,4 +296,11 @@ export const cs: Strings = {
   themeSystem: "Automaticky",
   themeLight: "Světlý",
   themeDark: "Tmavý",
+  testNotificationBtn: "Poslat testovací oznámení",
+  testNotificationTitle: "Připomínky Subslip jsou zapnuté",
+  testNotificationBody: "Takhle bude vypadat připomínka před platbou.",
+  nextReminderLine: "Další připomínka {date} · naplánováno: {n}",
+  noRemindersScheduled: "Zatím žádné naplánované připomínky",
+  weekAheadTitle: "Tento týden se obnoví: {n}",
+  weekAheadBody: "{total} během příštích 7 dní. Používáš ještě všechny?",
 };

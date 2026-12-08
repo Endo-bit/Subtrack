@@ -296,4 +296,11 @@ export const nl: Strings = {
   themeSystem: "Automatisch",
   themeLight: "Licht",
   themeDark: "Donker",
+  testNotificationBtn: "Testmelding sturen",
+  testNotificationTitle: "Subslip-herinneringen staan aan",
+  testNotificationBody: "Zo ziet een herinnering eruit vóór een afschrijving.",
+  nextReminderLine: "Volgende herinnering {date} · {n} gepland",
+  noRemindersScheduled: "Nog geen herinneringen gepland",
+  weekAheadTitle: "Deze week verlengd: {n}",
+  weekAheadBody: "{total} in de komende 7 dagen. Gebruik je ze nog allemaal?",
 };

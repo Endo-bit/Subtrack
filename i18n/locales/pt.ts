@@ -296,4 +296,11 @@ export const pt: Strings = {
   themeSystem: "Automático",
   themeLight: "Claro",
   themeDark: "Escuro",
+  testNotificationBtn: "Enviar notificação de teste",
+  testNotificationTitle: "Os lembretes do Subslip estão ativados",
+  testNotificationBody: "É assim que um lembrete vai aparecer antes de uma cobrança.",
+  nextReminderLine: "Próximo lembrete {date} · {n} agendados",
+  noRemindersScheduled: "Nenhum lembrete agendado",
+  weekAheadTitle: "Renovam esta semana: {n}",
+  weekAheadBody: "{total} nos próximos 7 dias. Ainda usa todas?",
 };

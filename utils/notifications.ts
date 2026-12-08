@@ -5,8 +5,10 @@ import { Strings } from '@/i18n/strings';
 import { Subscription } from '@/types/subscription';
 import { CurrencyCode } from '@/utils/currency';
 import {
+  type ReminderKind,
   buildMonthlyDigestCandidates,
   buildReminderCandidates,
+  buildWeekAheadCandidates,
   dayKey,
   selectReminders,
 } from '@/utils/reminderSchedule';
@@ -23,10 +25,52 @@ Notifications.setNotificationHandler({
     shouldShowAlert: true,
     shouldShowBanner: true,
     shouldShowList: true,
-    shouldPlaySound: false,
-    shouldSetBadge: false,
+    shouldPlaySound: true,
+    shouldSetBadge: true,
   }),
 });
+
+/**
+ * How a reminder announces itself. Without a sound iOS delivers it quietly to Notification
+ * Center, where people never notice it; the red badge stays on the icon until the app is opened.
+ * Charges and trial endings are time-sensitive, so Focus and the scheduled summary let them
+ * through (needs the time-sensitive entitlement in app.json); the rest are ordinary alerts.
+ */
+function deliveryFor(kind: ReminderKind | undefined): Pick<Notifications.NotificationContentInput, 'sound' | 'badge' | 'interruptionLevel'> {
+  const urgent = kind === 'dayOf' || kind === 'trialEnd' || kind === 'trialBefore' || kind === 'before';
+  return { sound: 'default', badge: 1, interruptionLevel: urgent ? 'timeSensitive' : 'active' };
+}
+
+/** The red badge is a "you have something to look at" marker; opening the app clears it. */
+export async function clearBadge(): Promise<void> {
+  if (Platform.OS === 'web') return;
+  await Notifications.setBadgeCountAsync(0).catch(() => {});
+}
+
+/** Fires one reminder-shaped notification a few seconds from now, so people can see they work. */
+export async function sendTestNotification(t: Strings): Promise<void> {
+  if (Platform.OS === 'web') return;
+  await ensureAndroidChannel();
+  await Notifications.scheduleNotificationAsync({
+    content: { title: t.testNotificationTitle, body: t.testNotificationBody, ...deliveryFor('dayOf') },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5, channelId: REMINDER_CHANNEL_ID },
+  });
+}
+
+/** What is actually queued with the OS right now: how many reminders and when the next one fires. */
+export async function getScheduledReminderSummary(): Promise<{ count: number; next: Date | null }> {
+  if (Platform.OS === 'web') return { count: 0, next: null };
+  const all = await Notifications.getAllScheduledNotificationsAsync();
+  let next: Date | null = null;
+  for (const n of all) {
+    const trigger = n.trigger as { value?: number; date?: number | string } | null;
+    const at = trigger?.value ?? trigger?.date;
+    if (at == null) continue;
+    const d = new Date(at);
+    if (!Number.isNaN(d.getTime()) && (!next || d < next)) next = d;
+  }
+  return { count: all.length, next };
+}
 
 const REMINDER_CHANNEL_ID = 'reminders';
 
@@ -148,13 +192,14 @@ async function rebuildReminders(
   const candidates = [
     ...buildReminderCandidates(subscriptions, reminderDays, t, locale, displayCurrency, convert),
     ...buildMonthlyDigestCandidates(subscriptions, reminderDays, t, locale, displayCurrency, convert, now),
+    ...buildWeekAheadCandidates(subscriptions, reminderDays, t, displayCurrency, convert, now),
   ];
   const { scheduled, catchUpKeys, refillNoticeAt } = selectReminders(candidates, ledger, now);
 
   for (const c of scheduled) {
     const isCatchUp = c.date.getTime() <= now;
     await Notifications.scheduleNotificationAsync({
-      content: { title: c.title, body: c.body, data: c.data },
+      content: { title: c.title, body: c.body, data: c.data, ...deliveryFor(c.data.kind) },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         // Overdue slots can't be scheduled in the past — fire them in a few seconds instead.
@@ -168,7 +213,7 @@ async function rebuildReminders(
   // up by the time it runs dry, ask the user to open the app rather than going silent.
   if (refillNoticeAt) {
     await Notifications.scheduleNotificationAsync({
-      content: { title: t.reminderRefillTitle, body: t.reminderRefillBody },
+      content: { title: t.reminderRefillTitle, body: t.reminderRefillBody, ...deliveryFor(undefined) },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: refillNoticeAt,

@@ -296,4 +296,11 @@ export const fi: Strings = {
   themeSystem: "Automaattinen",
   themeLight: "Vaalea",
   themeDark: "Tumma",
+  testNotificationBtn: "Lähetä testi-ilmoitus",
+  testNotificationTitle: "Subslipin muistutukset ovat päällä",
+  testNotificationBody: "Tältä muistutus näyttää ennen veloitusta.",
+  nextReminderLine: "Seuraava muistutus {date} · {n} ajastettu",
+  noRemindersScheduled: "Ei vielä ajastettuja muistutuksia",
+  weekAheadTitle: "Uusiutuu tällä viikolla: {n}",
+  weekAheadBody: "{total} seuraavan 7 päivän aikana. Käytätkö vielä kaikkia?",
 };

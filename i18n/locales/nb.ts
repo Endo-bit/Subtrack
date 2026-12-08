@@ -296,4 +296,11 @@ export const nb: Strings = {
   themeSystem: "Automatisk",
   themeLight: "Lyst",
   themeDark: "Mørkt",
+  testNotificationBtn: "Send et testvarsel",
+  testNotificationTitle: "Subslip-påminnelser er på",
+  testNotificationBody: "Slik ser en påminnelse ut før et trekk.",
+  nextReminderLine: "Neste påminnelse {date} · {n} planlagt",
+  noRemindersScheduled: "Ingen påminnelser planlagt ennå",
+  weekAheadTitle: "Fornyes denne uken: {n}",
+  weekAheadBody: "{total} de neste 7 dagene. Bruker du fortsatt alle?",
 };

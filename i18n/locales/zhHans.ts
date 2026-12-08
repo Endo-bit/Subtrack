@@ -296,4 +296,11 @@ export const zhHans: Strings = {
   themeSystem: "自动",
   themeLight: "浅色",
   themeDark: "深色",
+  testNotificationBtn: "发送测试通知",
+  testNotificationTitle: "Subslip 提醒已开启",
+  testNotificationBody: "扣费前的提醒就是这样的。",
+  nextReminderLine: "下一条提醒 {date} · 已安排 {n} 条",
+  noRemindersScheduled: "还没有安排提醒",
+  weekAheadTitle: "本周续订：{n} 个",
+  weekAheadBody: "未来 7 天将扣费 {total}。都还在用吗？",
 };

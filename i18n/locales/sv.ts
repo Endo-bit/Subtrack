@@ -296,4 +296,11 @@ export const sv: Strings = {
   themeSystem: "Automatiskt",
   themeLight: "Ljust",
   themeDark: "Mörkt",
+  testNotificationBtn: "Skicka en testnotis",
+  testNotificationTitle: "Subslip-påminnelser är på",
+  testNotificationBody: "Så här ser en påminnelse ut före en dragning.",
+  nextReminderLine: "Nästa påminnelse {date} · {n} schemalagda",
+  noRemindersScheduled: "Inga påminnelser schemalagda",
+  weekAheadTitle: "Förnyas den här veckan: {n}",
+  weekAheadBody: "{total} de kommande 7 dagarna. Använder du fortfarande alla?",
 };

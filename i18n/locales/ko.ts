@@ -296,4 +296,11 @@ export const ko: Strings = {
   themeSystem: "자동",
   themeLight: "라이트",
   themeDark: "다크",
+  testNotificationBtn: "테스트 알림 보내기",
+  testNotificationTitle: "Subslip 알림이 켜져 있어요",
+  testNotificationBody: "결제 전에 이렇게 알림이 와요.",
+  nextReminderLine: "다음 알림 {date} · {n}개 예약됨",
+  noRemindersScheduled: "예약된 알림이 아직 없어요",
+  weekAheadTitle: "이번 주 갱신: {n}개",
+  weekAheadBody: "앞으로 7일 동안 {total}. 아직 다 쓰고 있나요?",
 };

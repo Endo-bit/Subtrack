@@ -296,4 +296,11 @@ export const zhHant: Strings = {
   themeSystem: "自動",
   themeLight: "淺色",
   themeDark: "深色",
+  testNotificationBtn: "傳送測試通知",
+  testNotificationTitle: "Subslip 提醒已開啟",
+  testNotificationBody: "扣款前的提醒就是這樣。",
+  nextReminderLine: "下一則提醒 {date} · 已排定 {n} 則",
+  noRemindersScheduled: "尚未排定提醒",
+  weekAheadTitle: "本週續訂：{n} 個",
+  weekAheadBody: "未來 7 天將扣款 {total}。都還在用嗎？",
 };

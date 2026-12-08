@@ -296,4 +296,11 @@ export const da: Strings = {
   themeSystem: "Automatisk",
   themeLight: "Lyst",
   themeDark: "Mørkt",
+  testNotificationBtn: "Send en testnotifikation",
+  testNotificationTitle: "Subslip-påmindelser er slået til",
+  testNotificationBody: "Sådan ser en påmindelse ud før en betaling.",
+  nextReminderLine: "Næste påmindelse {date} · {n} planlagt",
+  noRemindersScheduled: "Ingen påmindelser planlagt endnu",
+  weekAheadTitle: "Fornyes i denne uge: {n}",
+  weekAheadBody: "{total} de næste 7 dage. Bruger du stadig dem alle?",
 };

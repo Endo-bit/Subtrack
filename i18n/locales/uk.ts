@@ -296,4 +296,11 @@ export const uk: Strings = {
   themeSystem: "Автоматично",
   themeLight: "Світлий",
   themeDark: "Темний",
+  testNotificationBtn: "Надіслати тестове сповіщення",
+  testNotificationTitle: "Нагадування Subslip увімкнено",
+  testNotificationBody: "Так виглядатиме нагадування перед списанням.",
+  nextReminderLine: "Наступне нагадування {date} · заплановано: {n}",
+  noRemindersScheduled: "Поки немає запланованих нагадувань",
+  weekAheadTitle: "Продовжаться цього тижня: {n}",
+  weekAheadBody: "{total} за наступні 7 днів. Досі користуєтеся всіма?",
 };

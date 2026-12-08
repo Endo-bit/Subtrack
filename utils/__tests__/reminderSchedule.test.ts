@@ -3,6 +3,7 @@ import { Subscription } from '../../types/subscription';
 import {
   buildMonthlyDigestCandidates,
   buildReminderCandidates,
+  buildWeekAheadCandidates,
   DAY_OF_PRIORITY_WINDOW_MS,
   MAX_TOTAL_NOTIFICATIONS,
   ReminderKind,
@@ -261,5 +262,39 @@ describe('buildMonthlyDigestCandidates', () => {
   test('round-trips through the payload parser so taps can route', () => {
     const [first] = digests([makeSub()]);
     expect(parseReminderPayload(first.data)).toEqual({ kind: 'monthlyDigest', subscriptionId: '' });
+  });
+});
+
+describe('buildWeekAheadCandidates', () => {
+  // Wednesday 14 Oct 2026, noon: the next Sunday is the 18th.
+  const now = new Date(2026, 9, 14, 12).getTime();
+  const weeks = (subs: Subscription[], days: 0 | 1 | 3 | 7 = 3) =>
+    buildWeekAheadCandidates(subs, days, t, 'EUR', noConvert, now);
+
+  test('lands on Sunday evening and counts what renews in the following seven days', () => {
+    // Bills on the 20th: inside the week after Sunday the 18th.
+    const out = weeks([makeSub({ id: 'a', startedAt: '2026-01-20T12:00:00.000Z', defaultPrice: 10 })]);
+    expect(out[0].date.getDay()).toBe(0);
+    expect(out[0].date.getDate()).toBe(18);
+    expect(out[0].date.getHours()).toBe(18);
+    expect(out[0].title).toContain('1');
+    expect(out[0].body).toContain('10.00');
+  });
+
+  test('skips weeks with nothing renewing, and stays silent when reminders are off', () => {
+    const sub = makeSub({ startedAt: '2026-01-20T12:00:00.000Z' });
+    // Monthly on the 20th: only one of the next four weeks has a charge.
+    expect(weeks([sub])).toHaveLength(1);
+    expect(weeks([sub], 0)).toEqual([]);
+  });
+
+  test('ignores charges that fall inside a free trial', () => {
+    const sub = makeSub({ startedAt: '2026-10-20T12:00:00.000Z', nextBillingDate: '2026-10-20T12:00:00.000Z', trialEndsAt: '2026-11-30T12:00:00.000Z' });
+    expect(weeks([sub])).toEqual([]);
+  });
+
+  test('round-trips through the payload parser so taps can route', () => {
+    const [first] = weeks([makeSub({ startedAt: '2026-01-20T12:00:00.000Z' })]);
+    expect(parseReminderPayload(first.data)).toEqual({ kind: 'weekAhead', subscriptionId: '' });
   });
 });

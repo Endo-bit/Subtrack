@@ -312,6 +312,13 @@ export type Strings = {
   themeSystem: string;
   themeLight: string;
   themeDark: string;
+  testNotificationBtn: string;
+  testNotificationTitle: string;
+  testNotificationBody: string;
+  nextReminderLine: string;
+  noRemindersScheduled: string;
+  weekAheadTitle: string;
+  weekAheadBody: string;
 };
 
 export const strings: Record<Language, Strings> = {
@@ -615,6 +622,13 @@ export const strings: Record<Language, Strings> = {
     themeSystem: 'Automatisch',
     themeLight: 'Hell',
     themeDark: 'Dunkel',
+    testNotificationBtn: "Test-Benachrichtigung senden",
+    testNotificationTitle: "Subslip-Erinnerungen sind an",
+    testNotificationBody: "So sieht eine Erinnerung vor einer Abbuchung aus.",
+    nextReminderLine: "Nächste Erinnerung {date} · {n} geplant",
+    noRemindersScheduled: "Noch keine Erinnerungen geplant",
+    weekAheadTitle: "Diese Woche verlängert: {n}",
+    weekAheadBody: "{total} in den nächsten 7 Tagen. Nutzt du noch alles?",
   },
   fr: {
     overview: 'Accueil',
@@ -916,6 +930,13 @@ export const strings: Record<Language, Strings> = {
     themeSystem: 'Automatique',
     themeLight: 'Clair',
     themeDark: 'Sombre',
+    testNotificationBtn: "Envoyer une notification test",
+    testNotificationTitle: "Les rappels Subslip sont activés",
+    testNotificationBody: "Voici à quoi ressemblera un rappel avant un prélèvement.",
+    nextReminderLine: "Prochain rappel {date} · {n} programmés",
+    noRemindersScheduled: "Aucun rappel programmé",
+    weekAheadTitle: "Renouvelés cette semaine : {n}",
+    weekAheadBody: "{total} sur les 7 prochains jours. Tu utilises encore tout ?",
   },
   en: {
     overview: 'Overview',
@@ -1061,7 +1082,7 @@ export const strings: Record<Language, Strings> = {
     currencyChangeFailedTitle: 'Exchange rate unavailable',
     currencyChangeFailedBody: 'Check your internet connection and try again.',
     reminderNotificationTitle: '{name} – payment in {days} days',
-    reminderNotificationBody: '{price} will be charged.',
+    reminderNotificationBody: '{price} will be charged. Still using it?',
     reminderRefillTitle: 'Keep your reminders coming',
     reminderRefillBody: 'Open Subslip to schedule your next payment reminders.',
     paywallTitle: 'Subslip Pro',
@@ -1217,6 +1238,13 @@ export const strings: Record<Language, Strings> = {
     themeSystem: 'Automatic',
     themeLight: 'Light',
     themeDark: 'Dark',
+    testNotificationBtn: "Send a test notification",
+    testNotificationTitle: "Subslip reminders are on",
+    testNotificationBody: "This is how a reminder will look before a charge.",
+    nextReminderLine: "Next reminder {date} · {n} scheduled",
+    noRemindersScheduled: "No reminders scheduled yet",
+    weekAheadTitle: "Renewing this week: {n}",
+    weekAheadBody: "{total} goes out in the next 7 days. Still using all of them?",
   },
   es: {
     overview: 'Resumen',
@@ -1363,7 +1391,7 @@ export const strings: Record<Language, Strings> = {
     currencyChangeFailedTitle: 'Tipo de cambio no disponible',
     currencyChangeFailedBody: 'Comprueba tu conexión a internet e inténtalo de nuevo.',
     reminderNotificationTitle: '{name}: pago en {days} días',
-    reminderNotificationBody: 'Se cobrará {price}.',
+    reminderNotificationBody: 'Se cobrará {price}. ¿Lo sigues usando?',
     reminderRefillTitle: 'Sigue recibiendo tus recordatorios',
     reminderRefillBody: 'Abre Subslip para programar tus próximos avisos de pago.',
     paywallTitle: 'Subslip Pro',
@@ -1519,6 +1547,13 @@ export const strings: Record<Language, Strings> = {
     themeSystem: 'Automático',
     themeLight: 'Claro',
     themeDark: 'Oscuro',
+    testNotificationBtn: "Enviar una notificación de prueba",
+    testNotificationTitle: "Los recordatorios de Subslip están activados",
+    testNotificationBody: "Así se verá un recordatorio antes de un cobro.",
+    nextReminderLine: "Próximo recordatorio {date} · {n} programados",
+    noRemindersScheduled: "Aún no hay recordatorios programados",
+    weekAheadTitle: "Se renuevan esta semana: {n}",
+    weekAheadBody: "{total} en los próximos 7 días. ¿Sigues usándolas todas?",
   },
   it,
   pt,
