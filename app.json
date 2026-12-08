@@ -46,8 +46,7 @@
       "entitlements": {
         "com.apple.security.application-groups": [
           "group.com.cutedogstoryai.subtrack"
-        ],
-        "com.apple.developer.usernotifications.time-sensitive": true
+        ]
       }
     },
     "android": {
