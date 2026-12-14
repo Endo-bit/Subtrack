@@ -1,5 +1,6 @@
 import { PresetService, Subscription } from '@/types/subscription';
 import { CurrencyCode } from '@/utils/currency';
+import { findPresetPlan, listPriceIn } from '@/utils/priceList';
 import { billingDayInMonth, chargeAmountInMonth, ConvertFn, monthly, subscriptionStartedAt } from '@/utils/subscription';
 
 /**
@@ -41,52 +42,72 @@ export function workHours(yearlyAmount: number, hourlyWage: number | null): numb
 
 export type PriceHike = {
   subscription: Subscription;
+  /** What the subscription is tracked at now, in `currency`. */
   trackedPrice: number;
+  /** The plan's current list price in the same market, in `currency`. */
   currentPrice: number;
+  /** The currency both prices are in: the subscription's billing currency. */
+  currency: CurrencyCode;
   /** Whole-number percentage increase. */
   pct: number;
   /** Stable per (subscription, new price) so a dismissal holds until the price moves again. */
   key: string;
 };
 
-type CatalogPriceFn = (
-  eurAmount: number,
-  localPrices?: Partial<Record<CurrencyCode, number>>,
-) => { amount: number; currency: CurrencyCode; exact: boolean };
+/** Below this the difference is rounding, not a price change. */
+const HIKE_TOLERANCE = 1.005;
 
 /**
- * Subscriptions whose catalogue plan now costs more than what the user is tracking — i.e. the
- * vendor raised the price since they added it. Only compares like with like: a catalogue plan
- * the user didn't override, in the display currency, at that market's published price. A price
- * produced by an exchange rate is never reported as a "hike".
+ * Subscriptions whose catalogue plan now costs more than what the user is tracking — the vendor
+ * raised the price since they added it. Compares like with like only: the plan's published price
+ * in the market the subscription is billed in, against what was recorded in that same currency.
+ *
+ * An exchange-rate move can never show up as a hike: no price here is ever converted. A
+ * subscription added with a list price snapshot (`listPrice`) is compared in that snapshot's
+ * currency; older ones without a snapshot are compared in the display currency, and only while
+ * their price wasn't produced by a currency switch (`priceFromFx`). Custom prices are skipped.
  */
 export function detectPriceHikes(
   subs: Subscription[],
   presets: PresetService[],
-  catalogPrice: CatalogPriceFn,
   displayCurrency: CurrencyCode,
   dismissed: readonly string[] = [],
 ): PriceHike[] {
   const out: PriceHike[] = [];
   for (const sub of subs) {
-    if (sub.isCancelled || sub.customPrice || sub.currency || !sub.planName) continue;
-    const preset = presets.find((p) => p.id === sub.id.replace(/-\d+$/, ''));
-    const plan = preset?.plans.find((p) => p.name === sub.planName);
-    if (!plan) continue;
-    const current = catalogPrice(plan.price, plan.prices);
-    if (!current.exact || current.currency !== displayCurrency) continue;
-    if (sub.defaultPrice <= 0 || current.amount <= sub.defaultPrice * 1.005) continue;
-    const key = `${sub.id}|${current.amount}`;
+    if (sub.isCancelled || sub.customPrice || !sub.planName) continue;
+    const found = findPresetPlan(sub, presets);
+    if (!found) continue;
+    const billedIn = sub.currency ?? displayCurrency;
+    let baseline: number;
+    if (sub.listPrice) {
+      // The snapshot belongs to one market; if the subscription is now billed in another, the two
+      // can't be compared.
+      if (sub.listPrice.currency !== billedIn) continue;
+      baseline = Math.max(sub.listPrice.amount, sub.defaultPrice);
+    } else {
+      if (sub.currency || sub.priceFromFx) continue;
+      baseline = sub.defaultPrice;
+    }
+    const current = listPriceIn(found.plan, billedIn);
+    if (current === null || baseline <= 0 || current <= baseline * HIKE_TOLERANCE) continue;
+    const key = `${sub.id}|${current}`;
     if (dismissed.includes(key)) continue;
     out.push({
       subscription: sub,
       trackedPrice: sub.defaultPrice,
-      currentPrice: current.amount,
-      pct: Math.round(((current.amount - sub.defaultPrice) / sub.defaultPrice) * 100),
+      currentPrice: current,
+      currency: billedIn,
+      pct: Math.round(((current - sub.defaultPrice) / sub.defaultPrice) * 100),
       key,
     });
   }
   return out.sort((a, b) => b.pct - a.pct);
+}
+
+/** Hikes not yet announced by a notification, given the keys already announced. */
+export function hikesToAnnounce(hikes: PriceHike[], announced: ReadonlySet<string>): PriceHike[] {
+  return hikes.filter((h) => !announced.has(h.key));
 }
 
 export type RotationPlan = {

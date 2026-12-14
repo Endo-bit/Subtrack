@@ -3,11 +3,14 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { Strings } from '@/i18n/strings';
 import { Subscription } from '@/types/subscription';
-import { CurrencyCode } from '@/utils/currency';
+import { CurrencyCode, formatMoney } from '@/utils/currency';
+import type { PriceHike } from '@/utils/insights';
 import {
   type ReminderKind,
+  type ReminderOptions,
   buildMonthlyDigestCandidates,
   buildReminderCandidates,
+  buildTomorrowCandidates,
   buildWeekAheadCandidates,
   dayKey,
   selectReminders,
@@ -127,6 +130,41 @@ async function loadCatchUpLedger(): Promise<Set<string>> {
   return catchUpCache;
 }
 
+/*
+ * What the last rebuild handed to the OS, with fire times. A slot whose time has passed by the
+ * next rebuild was delivered by the OS itself, so it goes into the ledger above: otherwise
+ * opening the app shortly after a reminder (often by tapping it) would see that slot as "missed
+ * in the last 24 hours" and fire it a second time.
+ */
+const SCHEDULED_STORAGE_KEY = 'subslip-scheduled-slots-v1';
+
+async function markDeliveredSlots(ledger: Set<string>, now: number): Promise<boolean> {
+  try {
+    const raw = await AsyncStorage.getItem(SCHEDULED_STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return false;
+    let added = false;
+    for (const entry of parsed as [string, number][]) {
+      if (!Array.isArray(entry) || typeof entry[0] !== 'string' || typeof entry[1] !== 'number') continue;
+      if (entry[1] <= now && !ledger.has(entry[0])) {
+        ledger.add(entry[0]);
+        added = true;
+      }
+    }
+    return added;
+  } catch {
+    return false;
+  }
+}
+
+async function saveScheduledSlots(slots: [string, number][]): Promise<void> {
+  try {
+    await AsyncStorage.setItem(SCHEDULED_STORAGE_KEY, JSON.stringify(slots));
+  } catch {
+    /* best effort */
+  }
+}
+
 async function saveCatchUpLedger(ledger: Set<string>): Promise<void> {
   const cutoff = new Date();
   cutoff.setDate(cutoff.getDate() - CATCH_UP_RETENTION_DAYS);
@@ -161,9 +199,10 @@ export function scheduleAllReminders(
   locale: string,
   displayCurrency: CurrencyCode,
   convert: ConvertFn,
+  opts: ReminderOptions = {},
 ): Promise<void> {
   const run = pending.then(() =>
-    rebuildReminders(subscriptions, reminderDays, t, locale, displayCurrency, convert),
+    rebuildReminders(subscriptions, reminderDays, t, locale, displayCurrency, convert, opts),
   );
   pending = run.catch(() => {});
   return run;
@@ -176,25 +215,38 @@ async function rebuildReminders(
   locale: string,
   displayCurrency: CurrencyCode,
   convert: ConvertFn,
+  opts: ReminderOptions,
 ): Promise<void> {
   if (Platform.OS === 'web') return;
 
+  const ledger = await loadCatchUpLedger();
+  const now = Date.now();
+  const delivered = await markDeliveredSlots(ledger, now);
+
   await Notifications.cancelAllScheduledNotificationsAsync();
-  if (reminderDays === 0) return;
+  if (reminderDays === 0) {
+    await saveScheduledSlots([]);
+    if (delivered) await saveCatchUpLedger(ledger);
+    return;
+  }
 
   const status = await getNotificationPermissionStatus();
-  if (status !== 'granted') return;
+  if (status !== 'granted') {
+    await saveScheduledSlots([]);
+    if (delivered) await saveCatchUpLedger(ledger);
+    return;
+  }
 
   await ensureAndroidChannel();
 
-  const ledger = await loadCatchUpLedger();
-  const now = Date.now();
   const candidates = [
-    ...buildReminderCandidates(subscriptions, reminderDays, t, locale, displayCurrency, convert),
+    ...buildReminderCandidates(subscriptions, reminderDays, t, locale, displayCurrency, convert, opts),
     ...buildMonthlyDigestCandidates(subscriptions, reminderDays, t, locale, displayCurrency, convert, now),
     ...buildWeekAheadCandidates(subscriptions, reminderDays, t, displayCurrency, convert, now),
+    ...buildTomorrowCandidates(subscriptions, reminderDays, t, displayCurrency, convert, opts, now),
   ];
   const { scheduled, catchUpKeys, refillNoticeAt } = selectReminders(candidates, ledger, now);
+  await saveScheduledSlots(scheduled.filter((c) => c.date.getTime() > now).map((c) => [c.key, c.date.getTime()]));
 
   for (const c of scheduled) {
     const isCatchUp = c.date.getTime() <= now;
@@ -222,8 +274,33 @@ async function rebuildReminders(
     });
   }
 
-  if (catchUpKeys.length > 0) {
+  if (catchUpKeys.length > 0 || delivered) {
     for (const key of catchUpKeys) ledger.add(key);
     await saveCatchUpLedger(ledger);
+  }
+}
+
+/**
+ * Announces price hikes found in a newly fetched price list, one notification each, right away.
+ * Presented immediately rather than scheduled, so the reminder rebuild (which cancels everything
+ * scheduled) can't swallow them. The caller records which hikes were announced.
+ */
+export async function announcePriceHikes(hikes: PriceHike[], t: Strings): Promise<void> {
+  if (Platform.OS === 'web' || hikes.length === 0) return;
+  if ((await getNotificationPermissionStatus()) !== 'granted') return;
+  await ensureAndroidChannel();
+  for (const h of hikes.slice(0, 5)) {
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: t.hikeNotificationTitle.replace('{name}', h.subscription.name),
+        body: t.hikeNotificationBody
+          .replace('{old}', formatMoney(h.trackedPrice, h.currency))
+          .replace('{new}', formatMoney(h.currentPrice, h.currency))
+          .replace('{pct}', String(h.pct)),
+        data: { kind: 'priceHike', subscriptionId: h.subscription.id },
+        ...deliveryFor('priceHike'),
+      },
+      trigger: null,
+    });
   }
 }

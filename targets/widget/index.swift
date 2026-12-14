@@ -23,10 +23,32 @@ private struct UpcomingCharge: Decodable, Identifiable {
   var id: String { "\(name)-\(dateLabel)" }
 }
 
+/// One day-range of "still to be charged this month": valid on any day up to and including
+/// `until` (local `yyyy-MM-dd`). See `buildRemainingSteps` in utils/widget.ts.
+private struct RemainingStep: Decodable {
+  let until: String
+  let amount: String
+  let detail: String
+}
+
+/// What the "this month" widget shows on a given day.
+private struct RemainingInfo {
+  let title: String
+  let amount: String
+  let detail: String
+}
+
 private struct WidgetPayload: Decodable {
   let totalLabel: String
   let monthTotal: String
   let upcoming: [UpcomingCharge]
+  // Added in 1.0.6; absent from payloads written by older builds, hence optional.
+  var remainingTitle: String? = nil
+  var remainingMonth: String? = nil
+  var remainingSteps: [RemainingStep]? = nil
+  var remainingDone: String? = nil
+  var remainingZero: String? = nil
+  var remainingStale: String? = nil
 
   /// Shown before the app has ever written a payload, and in the widget gallery preview.
   static let placeholder = WidgetPayload(totalLabel: "—", monthTotal: "—", upcoming: [])
@@ -41,6 +63,32 @@ private struct WidgetPayload: Decodable {
       return .placeholder
     }
     return decoded
+  }
+
+  /// Local calendar day as `yyyy-MM-dd`, the same form the app writes.
+  static func localDayString(_ date: Date) -> String {
+    let formatter = DateFormatter()
+    formatter.calendar = Calendar(identifier: .gregorian)
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.timeZone = TimeZone.current
+    formatter.dateFormat = "yyyy-MM-dd"
+    return formatter.string(from: date)
+  }
+
+  /// Today's remaining figure: the first step whose `until` hasn't passed, or "nothing left".
+  /// In a month the app hasn't written yet, it asks to be opened instead of showing old numbers.
+  func remaining(on date: Date) -> RemainingInfo? {
+    guard let title = remainingTitle, let month = remainingMonth, let steps = remainingSteps else {
+      return nil
+    }
+    let today = WidgetPayload.localDayString(date)
+    if !today.hasPrefix(month) {
+      return RemainingInfo(title: title, amount: "—", detail: remainingStale ?? "")
+    }
+    if let step = steps.first(where: { $0.until >= today }) {
+      return RemainingInfo(title: title, amount: step.amount, detail: step.detail)
+    }
+    return RemainingInfo(title: title, amount: remainingZero ?? "—", detail: remainingDone ?? "")
   }
 }
 
@@ -183,6 +231,47 @@ private struct SubTrackWidgetView: View {
   }
 }
 
+/// "Still to be charged this month": one big number on receipt paper.
+private struct RemainingWidgetView: View {
+  @Environment(\.widgetFamily) private var family
+  let entry: Entry
+
+  private var info: RemainingInfo? { entry.payload.remaining(on: entry.date) }
+  private var compact: Bool { family == .systemSmall }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: compact ? 4 : 6) {
+      HStack(alignment: .firstTextBaseline) {
+        Text("SUBSLIP")
+          .font(.system(size: 10, weight: .heavy, design: .monospaced))
+          .tracking(2)
+          .foregroundColor(Palette.ink)
+        Spacer(minLength: 4)
+      }
+      DashedRule()
+      Text((info?.title ?? "Open Subslip").uppercased())
+        .font(.system(size: compact ? 9 : 10, weight: .semibold, design: .monospaced))
+        .foregroundColor(Palette.faded)
+        .lineLimit(2)
+        .minimumScaleFactor(0.7)
+      Spacer(minLength: 0)
+      Text(info?.amount ?? "—")
+        .font(.system(size: compact ? 24 : 30, weight: .heavy, design: .monospaced))
+        .foregroundColor(Palette.accent)
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
+      DashedRule()
+      Text(info?.detail ?? "")
+        .font(.system(size: compact ? 9 : 11, weight: .regular, design: .monospaced))
+        .foregroundColor(Palette.faded)
+        .lineLimit(2)
+        .minimumScaleFactor(0.8)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .widgetContainerBackground(Palette.paper)
+  }
+}
+
 // MARK: - Timeline
 
 private struct Entry: TimelineEntry {
@@ -223,9 +312,21 @@ struct SubTrackWidget: Widget {
   }
 }
 
+struct SubslipRemainingWidget: Widget {
+  var body: some WidgetConfiguration {
+    StaticConfiguration(kind: "SubslipRemainingWidget", provider: Provider()) { entry in
+      RemainingWidgetView(entry: entry)
+    }
+    .configurationDisplayName("Subslip: this month")
+    .description("What is still to be charged this month.")
+    .supportedFamilies([.systemSmall, .systemMedium])
+  }
+}
+
 @main
 struct SubTrackWidgetBundle: WidgetBundle {
   var body: some Widget {
     SubTrackWidget()
+    SubslipRemainingWidget()
   }
 }

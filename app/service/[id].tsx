@@ -17,6 +17,7 @@ import { theme } from '@/constants/theme';
 import { track } from '@/utils/analytics';
 import { BillingCycle, Category, PresetService, ServicePlan, Subscription } from '@/types/subscription';
 import { CURRENCIES, currencySymbol, formatMoney } from '@/utils/currency';
+import { listPriceIn } from '@/utils/priceList';
 import { pickCustomIcon } from '@/utils/iconPicker';
 import { computeNextBillingFromStart, dailyCost, monthly } from '@/utils/subscription';
 
@@ -169,7 +170,19 @@ export default function ServiceAddScreen() {
         ? new Date(contractStart.getTime() + trialDays * 86400000).toISOString()
         : undefined,
       currency: isPro ? subCurrency : undefined,
+      listPrice: snapshotListPrice(amount),
     };
+  };
+
+  /**
+   * When the price is exactly the plan's published price in the currency it's billed in, record
+   * it: price-hike detection later compares the list in that same market against this.
+   */
+  const snapshotListPrice = (amount: number): Subscription['listPrice'] => {
+    if (customMode || !selectedPlan) return undefined;
+    const billedIn = isPro ? subCurrency : currency;
+    const list = listPriceIn(selectedPlan, billedIn);
+    return list !== null && list === amount ? { currency: billedIn, amount: list } : undefined;
   };
 
   const preview = draftSub();
@@ -193,6 +206,8 @@ export default function ServiceAddScreen() {
         planName: sub.planName,
         customPrice: sub.customPrice,
         currency: sub.currency,
+        listPrice: sub.listPrice,
+        priceFromFx: false,
         note: sub.note,
         startedAt: sub.startedAt,
         planChangedAt: new Date().toISOString(),

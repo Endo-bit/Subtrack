@@ -3,11 +3,14 @@ import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
 import { Platform } from 'react-native';
 import { localeForLanguage, strings } from '@/i18n/strings';
-import { Language, Subscription } from '@/types/subscription';
+import { AmountView, Language, Person, Subscription } from '@/types/subscription';
 import { CurrencyCode, detectDeviceCurrency, ExchangeRates } from '@/utils/currency';
 import { scheduleAllReminders } from '@/utils/notifications';
 import { STATE_STORAGE_KEY } from '@/utils/persistedState';
+import { announceNewHikes, hikesFor } from '@/utils/priceHikeWatch';
+import { refreshPriceList } from '@/utils/priceListStore';
 import { makeConvert, normalizeSubscription } from '@/utils/subscription';
+import { syncWidgetData } from '@/utils/widget';
 
 /**
  * Reminders are OS-scheduled, so they arrive with the app closed — but iOS holds at most 64
@@ -26,6 +29,10 @@ type PersistedReminderState = {
   reminderDays?: 0 | 1 | 3 | 7;
   isPro?: boolean;
   exchangeRates?: ExchangeRates | null;
+  people?: Person[];
+  tomorrowSummary?: boolean;
+  dismissedPriceHikes?: string[];
+  amountView?: AmountView;
 };
 
 /** Rebuilds the reminder queue from saved state, exactly as the app does on launch. */
@@ -35,20 +42,42 @@ export async function refreshRemindersFromStorage(): Promise<void> {
   const state = JSON.parse(raw) as PersistedReminderState;
   const language = state.language ?? 'en';
   const currency = state.currency ?? detectDeviceCurrency();
-  await scheduleAllReminders(
+  const subscriptions = (state.subscriptions ?? []).map(normalizeSubscription);
+  const t = strings[language] ?? strings.en;
+  const locale = localeForLanguage(language);
+  const convert = makeConvert(state.isPro ?? false, currency, state.exchangeRates ?? null);
+  await scheduleAllReminders(subscriptions, state.reminderDays ?? 3, t, locale, currency, convert, {
+    people: state.people ?? [],
+    tomorrowSummary: state.tomorrowSummary ?? true,
+  });
+  // The widget's "still to be charged this month" moves on as days pass; redraw it with today's
+  // numbers even when the app isn't opened.
+  await syncWidgetData(subscriptions, currency, locale, convert, t, state.amountView ?? 'billed').catch(() => {});
+}
+
+/** Fetches the hosted price list (when due) and notifies about new hikes it reveals. */
+export async function checkPriceListFromStorage(): Promise<void> {
+  const stored = await refreshPriceList();
+  const raw = await AsyncStorage.getItem(STATE_STORAGE_KEY);
+  if (!raw) return;
+  const state = JSON.parse(raw) as PersistedReminderState;
+  const language = state.language ?? 'en';
+  const currency = state.currency ?? detectDeviceCurrency();
+  const hikes = hikesFor(
     (state.subscriptions ?? []).map(normalizeSubscription),
-    state.reminderDays ?? 3,
-    strings[language],
-    localeForLanguage(language),
+    stored?.list ?? null,
     currency,
-    makeConvert(state.isPro ?? false, currency, state.exchangeRates ?? null),
+    state.dismissedPriceHikes ?? [],
   );
+  await announceNewHikes(hikes, strings[language] ?? strings.en);
 }
 
 // Must be defined at module scope: the OS can launch the app headless just to run this.
 if (Platform.OS !== 'web') {
   TaskManager.defineTask(REMINDER_REFRESH_TASK, async () => {
     try {
+      // Independent jobs: a failed price-list fetch must not stop the reminder refill.
+      await checkPriceListFromStorage().catch(() => {});
       await refreshRemindersFromStorage();
       return BackgroundTask.BackgroundTaskResult.Success;
     } catch {

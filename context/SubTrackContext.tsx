@@ -5,13 +5,29 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Appearance, AppState } from 'react-native';
 import { PRESET_SERVICES } from '@/data/services';
 import { localeForLanguage, strings } from '@/i18n/strings';
-import { Language, LANGUAGES, LocalPrices, Subscription, VatMode } from '@/types/subscription';
+import {
+  AmountView,
+  Language,
+  LANGUAGES,
+  LocalPrices,
+  PaydaySchedule,
+  PaymentMethod,
+  Person,
+  Subscription,
+  SubscriptionShare,
+  VatMode,
+} from '@/types/subscription';
 import { posthog, track } from '@/utils/analytics';
 import { convertAmount, CurrencyCode, detectDeviceCurrency, ExchangeRates, roundForCurrency } from '@/utils/currency';
 import { exportBackupFile, exportCsvFile, pickBackupFile } from '@/utils/dataExport';
 import { DiagnosisRecord } from '@/utils/diagnosis';
 import { fetchExchangeRates, ratesAreStale } from '@/utils/exchangeRates';
 import { detectPriceHikes, PriceHike } from '@/utils/insights';
+import { sanitizePayday } from '@/utils/payday';
+import { announceNewHikes, currentCatalog } from '@/utils/priceHikeWatch';
+import { findPresetPlan, listPriceIn, StoredPriceList } from '@/utils/priceList';
+import { loadStoredPriceList, refreshPriceList } from '@/utils/priceListStore';
+import { cleanMembers, myShareRatio, peopleInUse } from '@/utils/split';
 import {
   getNotificationPermissionStatus,
   NotificationPermissionStatus,
@@ -100,9 +116,62 @@ type State = {
   /** PriceHike keys the user chose to ignore; a later, different price shows again. */
   dismissedPriceHikes: string[];
   themeMode: ThemeMode;
+  /** People the user splits subscriptions with. Names only, on this device. */
+  people: Person[];
+  /** Whether Home, totals and the receipt show billed amounts or the user's own share. */
+  amountView: AmountView;
+  /** Optional, for "until next payday". */
+  payday: PaydaySchedule | null;
+  /** The grouped evening-before "tomorrow: …" notification. */
+  tomorrowSummary: boolean;
+  /** Settlement transfers marked as settled (`Transfer.key`: month, pair and currency). */
+  settledTransfers: string[];
 };
 
-const migrateState = (raw: State): State => ({
+const isPerson = (p: unknown): p is Person =>
+  !!p && typeof (p as Person).id === 'string' && typeof (p as Person).name === 'string' && (p as Person).id !== 'me';
+
+/** A share from storage or a backup file, made safe to compute with; null drops it. */
+function sanitizeShare(raw: unknown, people: Person[]): SubscriptionShare | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Partial<SubscriptionShare>;
+  if (!Array.isArray(r.members)) return undefined;
+  const known = new Set(people.map((p) => p.id));
+  const members = cleanMembers(
+    r.members
+      .filter((m) => m && typeof m.id === 'string' && known.has(m.id))
+      .map((m) => (typeof m.value === 'number' && Number.isFinite(m.value) ? { id: m.id, value: m.value } : { id: m.id })),
+  );
+  const method = r.method === 'fixed' || r.method === 'percent' ? r.method : 'equal';
+  const payer = typeof r.payer === 'string' && (r.payer === 'me' || members.some((m) => m.id === r.payer)) ? r.payer : 'me';
+  return { members, method, payer };
+}
+
+function sanitizePaymentMethod(raw: unknown): PaymentMethod | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Partial<PaymentMethod>;
+  if (typeof r.label !== 'string' || !r.label.trim()) return undefined;
+  const type = r.type === 'card' || r.type === 'bank' || r.type === 'wallet' ? r.type : 'other';
+  return { label: r.label.slice(0, 40), type };
+}
+
+/**
+ * Subscriptions added before list-price snapshots existed get one when their price still equals
+ * the catalogue's published price in the display currency — then it's certainly a list price, and
+ * from here on hikes are judged against it. Anything else stays on the older comparison.
+ */
+function seedListPrice(sub: Subscription, displayCurrency: CurrencyCode): Subscription {
+  if (sub.listPrice || sub.customPrice || sub.currency || sub.priceFromFx || !sub.planName) return sub;
+  const found = findPresetPlan(sub, PRESET_SERVICES);
+  if (!found) return sub;
+  const list = listPriceIn(found.plan, displayCurrency);
+  return list !== null && list === sub.defaultPrice ? { ...sub, listPrice: { currency: displayCurrency, amount: list } } : sub;
+}
+
+const migrateState = (raw: State): State => {
+  const currency = raw.currency ?? detectDeviceCurrency();
+  const people = Array.isArray(raw.people) ? raw.people.filter(isPerson) : [];
+  return {
   ...raw,
   currency: raw.currency ?? detectDeviceCurrency(),
   diagnosisHistory: raw.diagnosisHistory ?? [],
@@ -119,8 +188,25 @@ const migrateState = (raw: State): State => ({
   hourlyWage: raw.hourlyWage ?? null,
   dismissedPriceHikes: raw.dismissedPriceHikes ?? [],
   themeMode: raw.themeMode ?? 'system',
-  subscriptions: raw.subscriptions.map(normalizeSubscription),
-});
+  people,
+  amountView: raw.amountView === 'mine' ? 'mine' : 'billed',
+  payday: sanitizePayday(raw.payday),
+  tomorrowSummary: raw.tomorrowSummary ?? true,
+  settledTransfers: Array.isArray(raw.settledTransfers)
+    ? raw.settledTransfers.filter((k): k is string => typeof k === 'string')
+    : [],
+  subscriptions: raw.subscriptions.map((s) =>
+    seedListPrice(
+      normalizeSubscription({
+        ...s,
+        share: sanitizeShare(s.share, people),
+        paymentMethod: sanitizePaymentMethod(s.paymentMethod),
+      }),
+      currency,
+    ),
+  ),
+  };
+};
 
 export function detectDeviceLanguage(): Language {
   try {
@@ -164,6 +250,11 @@ const initialState: State = {
   hourlyWage: null,
   dismissedPriceHikes: [],
   themeMode: 'system',
+  people: [],
+  amountView: 'billed',
+  payday: null,
+  tomorrowSummary: true,
+  settledTransfers: [],
 };
 
 export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
@@ -177,6 +268,10 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
   const [deferredTrialFollowUps, setDeferredTrialFollowUps] = useState<string[]>([]);
   // The primer stays down for the rest of the session once answered, whatever the cooldown says.
   const [primerAnsweredThisSession, setPrimerAnsweredThisSession] = useState(false);
+  // The hosted price list (utils/priceList.ts). Null = bundled prices only.
+  const [priceList, setPriceList] = useState<StoredPriceList | null>(null);
+  // Set once this launch's price-list check has finished, so hikes are announced after it.
+  const [priceListChecked, setPriceListChecked] = useState(false);
   const t = strings[state.language];
   const locale = localeForLanguage(state.language);
 
@@ -314,15 +409,29 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
 
   useEffect(() => {
     if (!hasLoaded) return;
-    scheduleAllReminders(state.subscriptions, state.reminderDays, t, locale, state.currency, convert).catch(() => {});
-  }, [state.subscriptions, state.reminderDays, hasLoaded, t, notificationPermission, locale, state.currency, convert]);
+    scheduleAllReminders(state.subscriptions, state.reminderDays, t, locale, state.currency, convert, {
+      people: state.people,
+      tomorrowSummary: state.tomorrowSummary,
+    }).catch(() => {});
+  }, [
+    state.subscriptions,
+    state.reminderDays,
+    hasLoaded,
+    t,
+    notificationPermission,
+    locale,
+    state.currency,
+    convert,
+    state.people,
+    state.tomorrowSummary,
+  ]);
 
 
   // Keep the Home Screen widget in step with whatever the app is showing.
   useEffect(() => {
     if (!hasLoaded) return;
-    syncWidgetData(state.subscriptions, state.currency, locale, convert, t.monthly, t.freeTrialBadge).catch(() => {});
-  }, [hasLoaded, state.subscriptions, state.currency, locale, convert, t.monthly, t.freeTrialBadge]);
+    syncWidgetData(state.subscriptions, state.currency, locale, convert, t, state.amountView).catch(() => {});
+  }, [hasLoaded, state.subscriptions, state.currency, locale, convert, t, state.amountView]);
 
   const enableNotifications = useCallback(
     async (source: 'primer' | 'banner' | 'settings' = 'settings'): Promise<NotificationPermissionStatus> => {
@@ -378,8 +487,77 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
   }, []);
 
   const resetAllData = useCallback(() => {
-    setState((prev) => ({ ...prev, subscriptions: [] }));
+    setState((prev) => ({ ...prev, subscriptions: [], people: [], settledTransfers: [] }));
   }, []);
+
+  /* ── Split costs ── */
+
+  /** Adds someone to share with and returns their id; an existing name (any case) is reused. */
+  const addPerson = useCallback(
+    (name: string): string | null => {
+      const clean = name.trim().slice(0, 30);
+      if (!clean) return null;
+      const existing = state.people.find((p) => p.name.toLocaleLowerCase() === clean.toLocaleLowerCase());
+      if (existing) return existing.id;
+      const id = `p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      setState((prev) => ({ ...prev, people: [...prev.people, { id, name: clean }] }));
+      return id;
+    },
+    [state.people],
+  );
+
+  const renamePerson = useCallback((id: string, name: string) => {
+    const clean = name.trim().slice(0, 30);
+    if (!clean) return;
+    setState((prev) => ({ ...prev, people: prev.people.map((p) => (p.id === id ? { ...p, name: clean } : p)) }));
+  }, []);
+
+  /** Removes a person and takes them out of every split they were in. */
+  const removePerson = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      people: prev.people.filter((p) => p.id !== id),
+      subscriptions: prev.subscriptions.map((s) => {
+        if (!s.share) return s;
+        const members = s.share.members.filter((m) => m.id !== id);
+        if (members.length === 0) return { ...s, share: undefined };
+        return { ...s, share: { ...s.share, members, payer: s.share.payer === id ? 'me' : s.share.payer } };
+      }),
+    }));
+  }, []);
+
+  const setShare = useCallback((subId: string, share: SubscriptionShare | undefined) => {
+    setState((prev) => ({
+      ...prev,
+      subscriptions: prev.subscriptions.map((s) =>
+        s.id !== subId ? s : { ...s, share: share && cleanMembers(share.members).length > 0 ? { ...share, members: cleanMembers(share.members) } : undefined },
+      ),
+    }));
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+  }, []);
+
+  const toggleSettled = useCallback((key: string) => {
+    setState((prev) => ({
+      ...prev,
+      settledTransfers: prev.settledTransfers.includes(key)
+        ? prev.settledTransfers.filter((k) => k !== key)
+        : [...prev.settledTransfers, key],
+    }));
+  }, []);
+
+  const hasShared = useMemo(() => state.subscriptions.some((s) => !s.isCancelled && s.share && cleanMembers(s.share.members).length > 0), [state.subscriptions]);
+  const peopleUsed = useMemo(() => peopleInUse(state.subscriptions), [state.subscriptions]);
+
+  /** Monthly cost in the display currency under the current amount view. */
+  const viewMonthly = useCallback(
+    (s: Subscription) => monthly(s, convert) * (state.amountView === 'mine' ? myShareRatio(s, state.currency) : 1),
+    [convert, state.amountView, state.currency],
+  );
+  /** Scales any per-subscription figure (daily, yearly) to the current amount view. */
+  const viewFactor = useCallback(
+    (s: Subscription) => (state.amountView === 'mine' ? myShareRatio(s, state.currency) : 1),
+    [state.amountView, state.currency],
+  );
 
   /**
    * The subscription whose free trial has ended and whose "did you cancel or continue?" prompt
@@ -521,7 +699,8 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
           if (s.currency) return s;
           const converted = convertAmount(s.defaultPrice, from, code, rates);
           const rounded = roundForCurrency(converted, code);
-          return { ...s, defaultPrice: rounded };
+          // An exchange-rate price is not a list price: keep it out of hike detection.
+          return { ...s, defaultPrice: rounded, priceFromFx: true };
         }),
       }));
       return 'ok';
@@ -562,11 +741,39 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
     [state.currency, state.exchangeRates],
   );
 
+  // The hosted price list: what's stored right away, then a fresh copy when the stored one is due.
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const stored = await loadStoredPriceList();
+      if (alive && stored) setPriceList(stored);
+      const fresh = await refreshPriceList();
+      if (alive && fresh) setPriceList(fresh);
+    })()
+      .catch(() => {})
+      .finally(() => {
+        if (alive) setPriceListChecked(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const presetServices = useMemo(() => currentCatalog(priceList?.list ?? null), [priceList]);
+
   const priceHikes = useMemo(
-    () =>
-      detectPriceHikes(state.subscriptions, PRESET_SERVICES, catalogPrice, state.currency, state.dismissedPriceHikes),
-    [state.subscriptions, catalogPrice, state.currency, state.dismissedPriceHikes],
+    () => detectPriceHikes(state.subscriptions, presetServices, state.currency, state.dismissedPriceHikes),
+    [state.subscriptions, presetServices, state.currency, state.dismissedPriceHikes],
   );
+
+  // Announce hikes the price list revealed, once each (utils/priceHikeWatch.ts keeps the record).
+  const hikeKeys = priceHikes.map((h) => h.key).join(',');
+  useEffect(() => {
+    if (!hasLoaded || !priceListChecked) return;
+    announceNewHikes(priceHikes, t).catch(() => {});
+    // Keyed on the hike set, not the array identity, so re-renders don't re-run it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasLoaded, priceListChecked, hikeKeys]);
 
   /** Moves a subscription onto its plan's new price from today on. */
   const applyPriceHike = useCallback((hike: PriceHike) => {
@@ -575,7 +782,13 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
       ...prev,
       subscriptions: prev.subscriptions.map((s) =>
         s.id === hike.subscription.id
-          ? normalizeSubscription({ ...s, defaultPrice: hike.currentPrice, planChangedAt: new Date().toISOString() })
+          ? normalizeSubscription({
+              ...s,
+              defaultPrice: hike.currentPrice,
+              planChangedAt: new Date().toISOString(),
+              listPrice: { currency: hike.currency, amount: hike.currentPrice },
+              priceFromFx: false,
+            })
           : s,
       ),
     }));
@@ -620,7 +833,17 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
     answerTrialFollowUp,
     shouldAskForReview: state.subscriptionsAdded >= 3 && !state.hasAskedForReview,
     markReviewAsked,
-    presetServices: PRESET_SERVICES,
+    presetServices,
+    priceListUpdatedAt: priceList?.list.updatedAt ?? null,
+    addPerson,
+    renamePerson,
+    removePerson,
+    setShare,
+    toggleSettled,
+    hasShared,
+    peopleUsed,
+    viewMonthly,
+    viewFactor,
     addTabResetNonce,
     bumpAddTabReset,
   };

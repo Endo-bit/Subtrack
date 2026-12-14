@@ -1,7 +1,11 @@
 import { Platform } from 'react-native';
-import { Subscription } from '@/types/subscription';
+import type { Strings } from '@/i18n/strings';
+import { AmountView, Subscription } from '@/types/subscription';
 import { CurrencyCode, formatMoney } from '@/utils/currency';
+import { dayNumber, toLocalDateString } from '@/utils/payday';
+import { myShareRatio } from '@/utils/split';
 import { ConvertFn, isInTrial, monthly, nextRelevantDate } from '@/utils/subscription';
+import { remainingThisMonth } from '@/utils/upcoming';
 import { isWidgetBridgeAvailable, readWidgetPayload, setWidgetPayload } from '@/modules/subtrack-widget';
 
 /**
@@ -33,7 +37,57 @@ export type WidgetPayload = {
     logo?: string;
   }[];
   updatedAt: string;
+  /*
+   * "Still to be charged this month", for the second widget. Optional so a payload written by an
+   * older build still decodes. The figure drops as each charge day passes, and the widget redraws
+   * daily without the app, so it carries one pre-formatted step per remaining charge day and
+   * picks the first whose `until` (local `YYYY-MM-DD`) is today or later.
+   */
+  remainingTitle?: string;
+  /** `YYYY-MM` the steps belong to; past it the widget asks to open the app. */
+  remainingMonth?: string;
+  remainingSteps?: { until: string; amount: string; detail: string }[];
+  /** Shown with `remainingZero` once every step has passed. */
+  remainingDone?: string;
+  remainingZero?: string;
+  remainingStale?: string;
 };
+
+export type RemainingWidgetLabels = {
+  title: string;
+  /** `{n}` charges left, next on `{date}`. */
+  detail: string;
+  done: string;
+  stale: string;
+};
+
+/** The pre-formatted per-day steps of this month's remaining total. */
+export function buildRemainingSteps(
+  subscriptions: Subscription[],
+  currency: CurrencyCode,
+  locale: string,
+  convert: ConvertFn,
+  view: AmountView,
+  detailTemplate: string,
+  now: Date = new Date(),
+): { until: string; amount: string; detail: string }[] {
+  const { charges } = remainingThisMonth(subscriptions, now, convert, view, currency);
+  const days = [...new Set(charges.map((c) => dayNumber(c.date)))].sort((a, b) => a - b);
+  return days.map((day) => {
+    const rest = charges.filter((c) => dayNumber(c.date) >= day);
+    const date = rest[0].date;
+    return {
+      until: toLocalDateString(date),
+      amount: formatMoney(
+        rest.reduce((s, c) => s + c.amount, 0),
+        currency,
+      ),
+      detail: detailTemplate
+        .replace('{n}', String(rest.length))
+        .replace('{date}', date.toLocaleDateString(locale, { month: 'short', day: 'numeric' })),
+    };
+  });
+}
 
 export function buildWidgetPayload(
   subscriptions: Subscription[],
@@ -44,14 +98,16 @@ export function buildWidgetPayload(
   /** Short trial-badge word (e.g. "Trial") shown instead of a price while a subscription's free trial hasn't ended. */
   trialLabel: string,
   now: Date = new Date(),
+  extras?: { view: AmountView; remaining: RemainingWidgetLabels },
 ): WidgetPayload {
+  const view = extras?.view ?? 'billed';
   // Must be the same figure the dashboard shows. This used to sum what actually gets charged in
   // the current calendar month, which is a defensible metric on its own but made an annual plan
   // count as zero in eleven months out of twelve — so the widget and the home screen disagreed
   // under the same label. Whichever metric is better, showing two of them is the bug.
   const monthTotal = subscriptions
     .filter((s) => !s.isCancelled)
-    .reduce((sum, s) => sum + monthly(s, convert), 0);
+    .reduce((sum, s) => sum + monthly(s, convert) * (view === 'mine' ? myShareRatio(s, currency) : 1), 0);
 
   const upcoming = subscriptions
     .filter((s) => !s.isCancelled)
@@ -72,12 +128,21 @@ export function buildWidgetPayload(
       logo: s.logo,
     }));
 
-  return {
+  const payload: WidgetPayload = {
     totalLabel,
     monthTotal: formatMoney(monthTotal, currency),
     upcoming,
     updatedAt: now.toISOString(),
   };
+  if (extras) {
+    payload.remainingTitle = extras.remaining.title;
+    payload.remainingMonth = toLocalDateString(now).slice(0, 7);
+    payload.remainingSteps = buildRemainingSteps(subscriptions, currency, locale, convert, view, extras.remaining.detail, now);
+    payload.remainingDone = extras.remaining.done;
+    payload.remainingZero = formatMoney(0, currency);
+    payload.remainingStale = extras.remaining.stale;
+  }
+  return payload;
 }
 
 /**
@@ -92,11 +157,19 @@ export async function syncWidgetData(
   currency: CurrencyCode,
   locale: string,
   convert: ConvertFn,
-  totalLabel: string,
-  trialLabel: string,
+  t: Strings,
+  view: AmountView,
 ): Promise<void> {
   if (Platform.OS !== 'ios') return;
-  const payload = buildWidgetPayload(subscriptions, currency, locale, convert, totalLabel, trialLabel);
+  const payload = buildWidgetPayload(subscriptions, currency, locale, convert, t.monthly, t.freeTrialBadge, new Date(), {
+    view,
+    remaining: {
+      title: t.remainingTitle,
+      detail: t.remainingDetail,
+      done: t.remainingNone,
+      stale: t.widgetOpenToUpdate,
+    },
+  });
   setWidgetPayload(WIDGET_APP_GROUP, JSON.stringify(payload));
 }
 

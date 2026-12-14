@@ -1,5 +1,5 @@
 import { PresetService, Subscription } from '../../types/subscription';
-import { buildRotationPlan, detectPriceHikes, lifetimeSpend, workHours } from '../insights';
+import { buildRotationPlan, detectPriceHikes, hikesToAnnounce, lifetimeSpend, workHours } from '../insights';
 
 function makeSub(overrides: Partial<Subscription> = {}): Subscription {
   return {
@@ -51,24 +51,89 @@ describe('detectPriceHikes', () => {
     defaultPrice: 17.99,
     category: 'streaming',
     billingCycle: 'monthly',
-    plans: [{ id: 'netflix-standard', name: 'Standard', price: 15.99, prices: { USD: 19.99 } }],
+    plans: [{ id: 'netflix-standard', name: 'Standard', price: 15.99, prices: { USD: 19.99, JPY: 1890 } }],
   };
-  const exactEur = (eur: number) => ({ amount: eur, currency: 'EUR' as const, exact: true });
 
   test('flags a catalogue plan that now costs more than the tracked price', () => {
     const sub = makeSub({ id: 'netflix-123', planName: 'Standard', defaultPrice: 13.99 });
-    const [hike] = detectPriceHikes([sub], [preset], exactEur, 'EUR');
+    const [hike] = detectPriceHikes([sub], [preset], 'EUR');
     expect(hike.currentPrice).toBe(15.99);
+    expect(hike.currency).toBe('EUR');
     expect(hike.pct).toBe(14);
   });
 
-  test('ignores custom prices, converted prices, cancelled subs and dismissed hikes', () => {
+  test('ignores custom prices, cancelled subs, unknown markets and dismissed hikes', () => {
     const base = { id: 'netflix-123', planName: 'Standard', defaultPrice: 13.99 };
-    expect(detectPriceHikes([makeSub({ ...base, customPrice: true })], [preset], exactEur, 'EUR')).toEqual([]);
-    expect(detectPriceHikes([makeSub({ ...base, isCancelled: true })], [preset], exactEur, 'EUR')).toEqual([]);
-    const converted = () => ({ amount: 99, currency: 'JPY' as const, exact: false });
-    expect(detectPriceHikes([makeSub(base)], [preset], converted, 'JPY')).toEqual([]);
-    expect(detectPriceHikes([makeSub(base)], [preset], exactEur, 'EUR', ['netflix-123|15.99'])).toEqual([]);
+    expect(detectPriceHikes([makeSub({ ...base, customPrice: true })], [preset], 'EUR')).toEqual([]);
+    expect(detectPriceHikes([makeSub({ ...base, isCancelled: true })], [preset], 'EUR')).toEqual([]);
+    // No published GBP price: never compared against a converted one.
+    expect(detectPriceHikes([makeSub(base)], [preset], 'GBP')).toEqual([]);
+    expect(detectPriceHikes([makeSub(base)], [preset], 'EUR', ['netflix-123|15.99'])).toEqual([]);
+  });
+
+  test('tiny differences are rounding, not a hike', () => {
+    expect(detectPriceHikes([makeSub({ id: 'netflix-1', planName: 'Standard', defaultPrice: 15.95 })], [preset], 'EUR')).toEqual([]);
+  });
+
+  test('a price that came from a currency switch is never a hike', () => {
+    // Added at €13.99, display switched to USD: stored $16.10 by exchange rate, list price $19.99.
+    const sub = makeSub({ id: 'netflix-1', planName: 'Standard', defaultPrice: 16.1, priceFromFx: true });
+    expect(detectPriceHikes([sub], [preset], 'USD')).toEqual([]);
+  });
+
+  test('a snapshot is compared in its own market only', () => {
+    const jp = makeSub({
+      id: 'netflix-1',
+      planName: 'Standard',
+      defaultPrice: 1590,
+      listPrice: { currency: 'JPY', amount: 1590 },
+    });
+    expect(detectPriceHikes([jp], [preset], 'JPY').map((h) => [h.currentPrice, h.currency, h.pct])).toEqual([[1890, 'JPY', 19]]);
+    // Display currency changed to USD since: the JPY snapshot can't be compared with USD prices.
+    expect(detectPriceHikes([{ ...jp, defaultPrice: 10.6, priceFromFx: true }], [preset], 'USD')).toEqual([]);
+  });
+
+  test('a subscription billed in its own currency (Pro) is compared in that currency', () => {
+    const usd = makeSub({
+      id: 'netflix-1',
+      planName: 'Standard',
+      defaultPrice: 17.99,
+      currency: 'USD',
+      listPrice: { currency: 'USD', amount: 17.99 },
+    });
+    // Display currency is JPY; the JPY list price is irrelevant to a USD bill.
+    expect(detectPriceHikes([usd], [preset], 'JPY').map((h) => [h.currentPrice, h.currency])).toEqual([[19.99, 'USD']]);
+    // Without a snapshot an own-currency subscription isn't compared at all (legacy rule).
+    expect(detectPriceHikes([{ ...usd, listPrice: undefined }], [preset], 'JPY')).toEqual([]);
+  });
+
+  test('a price cut is not a hike', () => {
+    const sub = makeSub({ id: 'netflix-1', planName: 'Standard', defaultPrice: 2000, listPrice: { currency: 'JPY', amount: 2000 } });
+    expect(detectPriceHikes([sub], [preset], 'JPY')).toEqual([]);
+  });
+});
+
+describe('hikesToAnnounce', () => {
+  test('only hikes whose key was not announced yet', () => {
+    const preset: PresetService = {
+      id: 'netflix',
+      name: 'Netflix',
+      initials: 'N',
+      color: '#E50914',
+      defaultPrice: 17.99,
+      category: 'streaming',
+      billingCycle: 'monthly',
+      plans: [{ id: 'netflix-standard', name: 'Standard', price: 15.99 }],
+    };
+    const hikes = detectPriceHikes(
+      [
+        makeSub({ id: 'netflix-1', planName: 'Standard', defaultPrice: 13.99 }),
+        makeSub({ id: 'netflix-2', planName: 'Standard', defaultPrice: 12.99 }),
+      ],
+      [preset],
+      'EUR',
+    );
+    expect(hikesToAnnounce(hikes, new Set(['netflix-1|15.99'])).map((h) => h.subscription.id)).toEqual(['netflix-2']);
   });
 });
 

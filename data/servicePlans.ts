@@ -100,6 +100,24 @@ export const EXTRA_PLANS: Record<string, PlanRow[]> = {
   ],
 };
 
+/**
+ * How many people a plan covers in total, the subscriber included, where the vendor publishes it
+ * (checked Dec 2026). Drives the split-cost tip "add 3 more → ¥280 each"; plans not listed here
+ * simply don't get the tip, so only add a limit that is certain.
+ */
+export const PLAN_MEMBER_LIMITS: Record<string, number> = {
+  'spotify-duo': 2,
+  'spotify-family': 6,
+  'apple-one-family': 6,
+  'ms365-family': 6,
+  'duolingo-family-yr': 6,
+  // iCloud+ and Google One storage can be shared with up to five family members.
+  'icloud-50gb': 6,
+  'icloud-200gb': 6,
+  'icloud-2tb': 6,
+  'google-one-default': 6,
+};
+
 export function buildPlans(
   serviceId: string,
   serviceName: string,
@@ -115,6 +133,7 @@ export function buildPlans(
       currency: 'EUR',
       billingCycle: cycle ?? defaultCycle,
       prices,
+      maxMembers: PLAN_MEMBER_LIMITS[`${serviceId}-${id}`],
     }));
   }
   return [
@@ -124,6 +143,7 @@ export function buildPlans(
       price: defaultPrice,
       currency: 'EUR',
       billingCycle: defaultCycle,
+      maxMembers: PLAN_MEMBER_LIMITS[`${serviceId}-default`],
     },
   ];
 }

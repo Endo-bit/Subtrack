@@ -1,6 +1,8 @@
 import { Strings } from '@/i18n/strings';
-import { Subscription } from '@/types/subscription';
+import { Person, Subscription } from '@/types/subscription';
 import { CurrencyCode, formatMoney } from '@/utils/currency';
+import { collectionFor, personName } from '@/utils/split';
+import { chargesBetween } from '@/utils/upcoming';
 import {
   chargeAmountInMonth,
   chargesInMonth,
@@ -22,7 +24,11 @@ export type ReminderKind =
   | 'trialEnd'
   | 'trialFollowUp'
   | 'monthlyDigest'
-  | 'weekAhead';
+  | 'weekAhead'
+  /** The evening before: everything charged tomorrow, in one notification. */
+  | 'tomorrow'
+  /** A catalogue price went up (fired immediately, not scheduled — see utils/notifications.ts). */
+  | 'priceHike';
 
 const REMINDER_KINDS: ReminderKind[] = [
   'before',
@@ -32,7 +38,21 @@ const REMINDER_KINDS: ReminderKind[] = [
   'trialFollowUp',
   'monthlyDigest',
   'weekAhead',
+  'tomorrow',
+  'priceHike',
 ];
+
+/** Extra inputs for the reminder set; all optional so older call sites keep their behaviour. */
+export type ReminderOptions = {
+  /** Names for split-cost lines ("collect ¥560 each from 2 people", "pay Yuki ¥560"). */
+  people?: Person[];
+  /**
+   * The grouped "tomorrow: Netflix, Spotify" notification. When on and the days-before reminder
+   * is set to 1 day, the per-subscription day-before reminders are left out: they'd say the same
+   * thing again a few hours apart.
+   */
+  tomorrowSummary?: boolean;
+};
 
 export type ReminderPayload = {
   kind: ReminderKind;
@@ -52,6 +72,11 @@ export type ReminderCandidate = {
 /** Reminders and billing-day alerts land mid-morning; the trial follow-up an hour later so it reads as its own beat. */
 export const REMINDER_HOUR = 9;
 export const TRIAL_FOLLOW_UP_HOUR = 10;
+/** The grouped day-before notification lands in the evening, when there's still time to act. */
+export const TOMORROW_HOUR = 19;
+/** How far ahead day-before notifications are queued (the rest come with later rebuilds). */
+export const TOMORROW_DAYS = 14;
+
 /** The week-ahead heads-up lands on Sunday evening, when people plan the week. */
 export const WEEK_AHEAD_HOUR = 18;
 /** How many Sundays ahead get one queued (each spends a slot of the 64-notification budget). */
@@ -113,9 +138,27 @@ function candidatesForSubscription(
   locale: string,
   displayCurrency: CurrencyCode,
   convert: ConvertFn,
+  opts: ReminderOptions,
 ): ReminderCandidate[] {
   const out: ReminderCandidate[] = [];
   const price = formatMoney(convert(sub.defaultPrice, sub.currency), displayCurrency);
+  const skipDayBefore = opts.tomorrowSummary === true && reminderDays === 1;
+  // A shared subscription's billing-day alert also says what to collect or pay, in the currency
+  // the bill is actually in. Same notification, not an extra one.
+  const collection = collectionFor(sub, sub.defaultPrice, displayCurrency);
+  const names = (ids: string[]) => ids.map((id) => personName(id, opts.people ?? [], t.shareYou)).join(', ');
+  const dayOfBody = collection
+    ? collection.kind === 'collect'
+      ? (collection.count === 1
+          ? t.shareCollectOneBody.replace('{amount}', formatMoney(collection.total, collection.currency))
+          : collection.each !== null
+            ? t.shareCollectEachBody.replace('{amount}', formatMoney(collection.each, collection.currency))
+            : t.shareCollectTotalBody.replace('{amount}', formatMoney(collection.total, collection.currency))
+        ).replace('{names}', names(collection.from))
+      : t.shareOweBody
+          .replace('{amount}', formatMoney(collection.amount, collection.currency))
+          .replace('{name}', personName(collection.to, opts.people ?? [], t.shareYou))
+    : t.billingTodayNotificationBody.replace('{price}', price);
   const trialEndsAt = sub.trialEndsAt ? new Date(sub.trialEndsAt) : null;
   const anchor = new Date(sub.startedAt ?? sub.nextBillingDate);
 
@@ -135,7 +178,7 @@ function candidatesForSubscription(
     // that transition instead.
     const inTrial = trialEndsAt !== null && occurrence.getTime() < trialEndsAt.getTime();
     if (!inTrial) {
-      if (reminderDays > 0) {
+      if (reminderDays > 0 && !skipDayBefore) {
         push(
           'before',
           atHour(addDays(occurrence, -reminderDays), REMINDER_HOUR),
@@ -148,7 +191,7 @@ function candidatesForSubscription(
         'dayOf',
         atHour(occurrence, REMINDER_HOUR),
         t.billingTodayNotificationTitle.replace('{name}', sub.name),
-        t.billingTodayNotificationBody.replace('{price}', price),
+        dayOfBody,
       );
     }
     occurrence = computeNextBillingFromStart(
@@ -196,11 +239,54 @@ export function buildReminderCandidates(
   locale: string,
   displayCurrency: CurrencyCode,
   convert: ConvertFn,
+  opts: ReminderOptions = {},
 ): ReminderCandidate[] {
   if (reminderDays === 0) return [];
   return subscriptions
     .filter((s) => !s.isCancelled)
-    .flatMap((s) => candidatesForSubscription(s, reminderDays, t, locale, displayCurrency, convert));
+    .flatMap((s) => candidatesForSubscription(s, reminderDays, t, locale, displayCurrency, convert, opts));
+}
+
+/**
+ * The evening before a charge day: one notification for everything that day — "Tomorrow:
+ * ¥2,470 — Netflix, Spotify" — rather than one per subscription. Days with nothing are skipped.
+ */
+export function buildTomorrowCandidates(
+  subscriptions: Subscription[],
+  reminderDays: 0 | 1 | 3 | 7,
+  t: Strings,
+  displayCurrency: CurrencyCode,
+  convert: ConvertFn,
+  opts: ReminderOptions = {},
+  now: number = Date.now(),
+): ReminderCandidate[] {
+  if (reminderDays === 0 || opts.tomorrowSummary !== true) return [];
+  const today = new Date(now);
+  const from = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 12);
+  const to = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1 + TOMORROW_DAYS, 12);
+  const active = subscriptions.filter((s) => !s.isCancelled);
+  const byDay = new Map<string, { date: Date; names: string[]; total: number }>();
+  for (const c of chargesBetween(active, from, to, convert, 'billed', displayCurrency)) {
+    const k = dayKey(c.date);
+    const day = byDay.get(k) ?? { date: c.date, names: [], total: 0 };
+    day.names.push(c.subscription.name);
+    day.total += c.amount;
+    byDay.set(k, day);
+  }
+  const out: ReminderCandidate[] = [];
+  for (const day of byDay.values()) {
+    const date = atHour(addDays(day.date, -1), TOMORROW_HOUR);
+    const shown = day.names.slice(0, 3).join(', ');
+    const more = day.names.length - 3;
+    out.push({
+      key: `tomorrow|tomorrow|${dayKey(date)}`,
+      date,
+      title: t.tomorrowNotificationTitle.replace('{total}', formatMoney(day.total, displayCurrency)),
+      body: more > 0 ? t.tomorrowNotificationBodyMore.replace('{names}', shown).replace('{n}', String(more)) : shown,
+      data: { kind: 'tomorrow', subscriptionId: '' },
+    });
+  }
+  return out;
 }
 
 /**
@@ -325,7 +411,13 @@ export function selectReminders(
     const delta = c.date.getTime() - now;
     if (delta > 0) {
       dueLater.push(c);
-    } else if (-delta <= CATCH_UP_WINDOW_MS && !firedCatchUpKeys.has(c.key)) {
+    } else if (
+      -delta <= CATCH_UP_WINDOW_MS &&
+      !firedCatchUpKeys.has(c.key) &&
+      // "Tomorrow: …" is only true on the evening it was meant for; the next morning it would
+      // announce today's charges as tomorrow's.
+      (c.data.kind !== 'tomorrow' || dayKey(c.date) === dayKey(new Date(now)))
+    ) {
       // The slot passed a few hours ago but what it's about is still relevant — fire it shortly
       // rather than dropping it silently for this cycle.
       catchUp.push(c);
