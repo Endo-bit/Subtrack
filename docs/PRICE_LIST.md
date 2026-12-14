@@ -14,8 +14,9 @@ never count as a hike (`priceFromFx` subscriptions are skipped).
    A remote list older than the bundle is ignored; a malformed file is rejected and the last
    good copy (or the bundle) is used.
 
-**Open decision:** where to host the JSON (e.g. a public static file). Nothing is published and
-no scheduled job exists until that is agreed. Until then, price updates ship with app releases.
+**Decision (2026-12-14):** no self-hosted JSON. Price updates ship inside app releases that go
+through App Store Connect, so `PRICE_LIST_URL` stays empty. Nothing is published and there is no
+scheduled job. The remote path stays in the code, disabled, in case this changes later.
 
 ## Format (schema 1)
 
@@ -35,12 +36,14 @@ be ones the app supports; anything else is dropped.
 ## Monthly check (manual, with Claude Code)
 
 1. `bun scripts/price-list.ts export prices.json` — current bundled list.
-2. Ask Claude Code to verify each plan's price on the official pricing pages for each market
-   in the file, and write the corrected file with a new `updatedAt`.
+2. Ask Claude Code to verify each plan's price for each market in the file — the App Store
+   listing's in-app purchase prices for that storefront where the service sells through the
+   App Store, otherwise the official pricing page — and write the corrected file with a new
+   `updatedAt`.
 3. `bun scripts/price-list.ts diff prices.json` — review every change. A rise shows as ▲.
 4. Apply the agreed changes to `data/servicePlans.ts` / `data/services.ts`, bump
-   `BUNDLED_PRICE_LIST_DATE`, run `npx jest`, and ship with the next release.
-   (If remote hosting is approved later: publish the reviewed file there instead.)
+   `BUNDLED_PRICE_LIST_DATE`, run `npx jest`, and ship with the next release (TestFlight →
+   App Store Connect).
 
 Users are notified once per hike (`subslip-hikes-announced-v1`); the very first run after
 install only records the current hikes silently, so updating never floods old hikes.

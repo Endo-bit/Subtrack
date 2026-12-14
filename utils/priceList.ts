@@ -10,13 +10,13 @@ import { CURRENCIES, CurrencyCode } from '@/utils/currency';
  * the bundled prices offline or when the file is missing or malformed. Nothing about the user is
  * sent: it's a plain GET of a public file.
  *
- * Publishing a new list is a manual, approved step — see docs/PRICE_LIST.md.
+ * Not used for now: price updates ship with app releases via App Store Connect (docs/PRICE_LIST.md).
  */
 
 /**
  * Where a published list would live. Empty = disabled: no request is made and the bundled prices
- * in data/servicePlans.ts are the only prices, exactly as before. Hosting has not been decided
- * yet (see docs/PRICE_LIST.md); set a URL here only once a list is actually published.
+ * in data/servicePlans.ts are the only prices, exactly as before. Updates ship in releases, not
+ * a JSON (decided 2026-12-14; see docs/PRICE_LIST.md). Keep this empty.
  */
 export const PRICE_LIST_URL: string = '';
 
