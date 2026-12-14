@@ -25,6 +25,7 @@ function RootLayoutNav() {
       <Stack.Screen name="subscription/[id]" options={{ presentation: 'card' }} />
       <Stack.Screen name="service/[id]" options={{ presentation: 'card' }} />
       <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="settlement" options={{ presentation: 'card' }} />
     </Stack>
   );
 }
@@ -51,11 +52,17 @@ export default function RootLayout() {
       const payload = parseReminderPayload(response.notification.request.content.data);
       track.notificationOpened(payload?.kind ?? 'other');
       if (!payload || payload.kind === 'trialFollowUp') return;
-      if (payload.kind === 'weekAhead') {
+      // The evening-before summary is about tomorrow's charges: the calendar shows them by day.
+      if (payload.kind === 'weekAhead' || payload.kind === 'tomorrow') {
         router.push('/calendar');
         return;
       }
       if (payload.kind === 'monthlyDigest') {
+        router.push('/');
+        return;
+      }
+      // A billing alert or price hike for a subscription deleted since lands on the dashboard.
+      if (!payload.subscriptionId) {
         router.push('/');
         return;
       }

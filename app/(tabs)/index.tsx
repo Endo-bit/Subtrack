@@ -6,7 +6,7 @@
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { Href, router } from 'expo-router';
-import { BellOff, LayoutGrid, PackageOpen, ReceiptText, Trash2, X } from 'lucide-react-native';
+import { BellOff, ChevronRight, LayoutGrid, PackageOpen, ReceiptText, Trash2, Users, X } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import {
   Alert,
@@ -30,12 +30,14 @@ import { ReceiptSheet } from '@/components/ReceiptSheet';
 import { ServiceLogo } from '@/components/ServiceLogo';
 import { TrialFollowUpModal } from '@/components/TrialFollowUpModal';
 import { TutorialSlides } from '@/components/TutorialSlides';
+import { UpcomingCard } from '@/components/UpcomingCard';
 import { useSubTrack } from '@/context/SubTrackContext';
 import { theme, type as t_ } from '@/constants/theme';
 import { useFocusedNow } from '@/hooks/useFocusedNow';
 import { track } from '@/utils/analytics';
 import { BillingCycle, Category, PresetService, SortMode, Subscription } from '@/types/subscription';
 import { formatMoney } from '@/utils/currency';
+import { personName, settlementForMonth } from '@/utils/split';
 import {
   calendarDaysUntil,
   chargeAmountInMonth,
@@ -63,9 +65,13 @@ export default function DashboardScreen() {
     t,
     locale,
     currency,
-    monthlyTotal,
-    annualTotal,
     subscriptions,
+    amountView,
+    hasShared,
+    viewMonthly,
+    viewFactor,
+    people,
+    settledTransfers,
     hasSeenOnboarding,
     updateSettings,
     removeSubscription,
@@ -93,24 +99,35 @@ export default function DashboardScreen() {
 
   // Resynced on focus so this doesn't go stale if the app stays open across a month boundary.
   const today = useFocusedNow();
+  // Hero totals follow the "billed / my share" switch.
+  const monthlyTotal = useMemo(() => active.reduce((sum, s) => sum + viewMonthly(s), 0), [active, viewMonthly]);
+  const annualTotal = monthlyTotal * 12;
   const lastMonthTotal = useMemo(() => {
     const d = new Date(today.getFullYear(), today.getMonth() - 1, 1);
     return subscriptions.reduce(
-      (sum, s) => sum + chargeAmountInMonth(s, d.getFullYear(), d.getMonth(), convert),
+      (sum, s) => sum + chargeAmountInMonth(s, d.getFullYear(), d.getMonth(), convert) * viewFactor(s),
       0,
     );
-  }, [subscriptions, convert, today]);
+  }, [subscriptions, convert, today, viewFactor]);
+  // This month's open settle-ups, for the split card.
+  const openTransfers = useMemo(
+    () =>
+      settlementForMonth(subscriptions, today.getFullYear(), today.getMonth(), currency).filter(
+        (x) => !settledTransfers.includes(x.key),
+      ),
+    [subscriptions, today, currency, settledTransfers],
+  );
   const momPct = lastMonthTotal > 0 ? ((monthlyTotal - lastMonthTotal) / lastMonthTotal) * 100 : null;
   const sorted = useMemo(
     () =>
       [...visible].sort((a, b) =>
         sort === 'cost'
-          ? monthly(b, convert) - monthly(a, convert)
+          ? viewMonthly(b) - viewMonthly(a)
           : sort === 'alpha'
             ? a.name.localeCompare(b.name)
             : nextRelevantDate(a, today).getTime() - nextRelevantDate(b, today).getTime(),
       ),
-    [visible, sort, convert, today],
+    [visible, sort, viewMonthly, today],
   );
 
   const confirmDelete = (s: Subscription) => {
@@ -197,6 +214,8 @@ export default function DashboardScreen() {
         </Pressable>
       </View>
 
+      <UpcomingCard />
+
       {/* ── Hero — Revolut dark balance card ── */}
       {/* Revolut heroBalance: 56px/600/letterSpacing -2.5, true-black surface */}
       <LinearGradient
@@ -207,7 +226,32 @@ export default function DashboardScreen() {
         end={{ x: 1, y: 1 }}
       >
         {/* Revolut caption-style label */}
-        <Text style={styles.heroLabel}>{t.monthly}</Text>
+        <View style={styles.heroLabelRow}>
+          <Text style={styles.heroLabel}>{t.monthly}</Text>
+          {hasShared && (
+            <View style={styles.viewToggle}>
+              {(
+                [
+                  ['billed', t.viewBilled],
+                  ['mine', t.viewMine],
+                ] as const
+              ).map(([v, label]) => (
+                <Pressable
+                  key={v}
+                  onPress={() => {
+                    updateSettings({ amountView: v });
+                    track.amountViewChanged(v);
+                  }}
+                  style={[styles.viewToggleItem, amountView === v && styles.viewToggleItemActive]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: amountView === v }}
+                >
+                  <Text style={[styles.viewToggleText, amountView === v && styles.viewToggleTextActive]}>{label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
+        </View>
 
         {/* Revolut display-xl adapted: 56px 600 with tight letter-spacing */}
         <Text style={styles.heroValue}>{money(monthlyTotal)}</Text>
@@ -230,7 +274,7 @@ export default function DashboardScreen() {
           <View style={styles.heroStat}>
             <Text style={styles.heroStatLabel}>{t.dailyCostLabel}</Text>
             <Text style={styles.heroStatValue}>
-              {money(active.reduce((s, sub) => s + dailyCost(sub, convert), 0))}
+              {money(active.reduce((s, sub) => s + dailyCost(sub, convert) * viewFactor(sub), 0))}
             </Text>
           </View>
         </View>
@@ -248,6 +292,34 @@ export default function DashboardScreen() {
       </LinearGradient>
 
       <PriceHikeCard />
+
+      {/* ── Split costs — this month's settle-up at a glance ── */}
+      {hasShared && (
+        <Pressable
+          onPress={() => router.push('/settlement' as Href)}
+          style={[styles.notice, { backgroundColor: dark ? theme.cardDark : theme.card }]}
+          accessibilityRole="button"
+        >
+          <View style={styles.noticeIcon}>
+            <Users size={18} color={theme.accent} />
+          </View>
+          <View style={styles.noticeMain}>
+            <Text style={[styles.noticeTitle, dark && styles.textOnDark]}>{t.settlementTitle}</Text>
+            <Text style={styles.noticeBody} numberOfLines={2}>
+              {openTransfers.length === 0
+                ? t.settlementAllSettled
+                : openTransfers
+                    .slice(0, 2)
+                    .map(
+                      (x) =>
+                        `${personName(x.from, people, t.shareYou)} → ${personName(x.to, people, t.shareYou)} ${formatMoney(x.amount, x.currency)}`,
+                    )
+                    .join(' · ') + (openTransfers.length > 2 ? ' …' : '')}
+            </Text>
+          </View>
+          <ChevronRight size={18} color={theme.textMuted} />
+        </Pressable>
+      )}
 
       {/* ── Reminders off — the one setting retention depends on ── */}
       {showRemindersOff && (
@@ -398,13 +470,13 @@ export default function DashboardScreen() {
                 {/* Apple caption style */}
                 <Text style={styles.rowMeta}>
                   {subscriptionStartedAt(s).toLocaleDateString(locale)} ·{' '}
-                  {money(dailyCost(s, convert))}{t.perDay}
+                  {money(dailyCost(s, convert) * viewFactor(s))}{t.perDay}
                 </Text>
               </View>
 
               <View style={styles.rowRight}>
                 <Text style={[styles.rowCost, dark && styles.textOnDark]}>
-                  {money(monthly(s, convert))}
+                  {money(viewMonthly(s))}
                 </Text>
                 <Text style={styles.rowCostSub}>/mo</Text>
               </View>
@@ -492,6 +564,12 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   // Revolut caption style
+  heroLabelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  viewToggle: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 9999, padding: 2 },
+  viewToggleItem: { paddingVertical: 4, paddingHorizontal: 10, borderRadius: 9999 },
+  viewToggleItemActive: { backgroundColor: '#FFFFFF' },
+  viewToggleText: { fontSize: 11, fontWeight: '600', color: 'rgba(255,255,255,0.7)' },
+  viewToggleTextActive: { color: '#1D1D1F' },
   heroLabel: {
     fontSize: 11,
     fontWeight: '500',

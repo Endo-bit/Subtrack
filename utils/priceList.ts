@@ -14,11 +14,11 @@ import { CURRENCIES, CurrencyCode } from '@/utils/currency';
  */
 
 /**
- * Where the published list lives: a branch of the app's public repository that holds only this
- * file, so updating prices never touches app code. Until that branch exists the request 404s and
- * the bundled prices are used, which is the same as today's behaviour.
+ * Where a published list would live. Empty = disabled: no request is made and the bundled prices
+ * in data/servicePlans.ts are the only prices, exactly as before. Hosting has not been decided
+ * yet (see docs/PRICE_LIST.md); set a URL here only once a list is actually published.
  */
-export const PRICE_LIST_URL = 'https://raw.githubusercontent.com/Endo-bit/Subtrack/price-list/prices.json';
+export const PRICE_LIST_URL: string = '';
 
 /** The date the prices bundled in data/servicePlans.ts were last checked. */
 export const BUNDLED_PRICE_LIST_DATE = '2026-12-14';
@@ -117,6 +117,7 @@ export function findPresetPlan(
 
 /** Fetches and validates the hosted list. Null on any failure — callers keep what they had. */
 export async function fetchPriceList(url: string = PRICE_LIST_URL): Promise<PriceList | null> {
+  if (!url) return null;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {

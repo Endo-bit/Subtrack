@@ -113,4 +113,10 @@ export const track = {
     posthog.capture('alternative_tapped', { service, alternative }),
 
   themeChanged: (mode: string) => posthog.capture('theme_changed', { mode }),
+
+  // ── Split costs / this month (1.0.6). Counts only — never names or amounts. ──
+  splitSaved: (members: number, method: string) => posthog.capture('split_saved', { members, method }),
+  settlementShared: (format: 'text' | 'image') => posthog.capture('settlement_shared', { format }),
+  amountViewChanged: (view: string) => posthog.capture('amount_view_changed', { view }),
+  paydaySet: (kind: string) => posthog.capture('payday_set', { kind }),
 };

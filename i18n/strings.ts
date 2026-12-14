@@ -319,6 +319,97 @@ export type Strings = {
   noRemindersScheduled: string;
   weekAheadTitle: string;
   weekAheadBody: string;
+  remainingTitle: string;
+  remainingDetail: string;
+  remainingNone: string;
+  widgetOpenToUpdate: string;
+  untilPaydayLine: string;
+  setPaydayCta: string;
+  trialsExpectedLine: string;
+  trialsExpectedTitle: string;
+  byMethodTitle: string;
+  methodNone: string;
+  methodCard: string;
+  methodBank: string;
+  methodWallet: string;
+  methodOther: string;
+  paymentMethodTitle: string;
+  paymentMethodPlaceholder: string;
+  paymentMethodNeedsLabel: string;
+  paydayTitle: string;
+  paydayIntro: string;
+  paydayNone: string;
+  paydayMonthly: string;
+  paydayLastDay: string;
+  paydayLastBusinessDay: string;
+  paydayTwice: string;
+  paydayBiweekly: string;
+  paydayWeekly: string;
+  paydayDayLabel: string;
+  paydayDaysLabel: string;
+  paydayShortMonthHint: string;
+  paydayWeekendLabel: string;
+  weekendNone: string;
+  weekendBefore: string;
+  weekendAfter: string;
+  paydayRecentLabel: string;
+  paydayWeekdayLabel: string;
+  paydayNextLine: string;
+  paydaySummaryMonthly: string;
+  paydaySummaryTwice: string;
+  paydaySummaryBiweekly: string;
+  paydaySummaryWeekly: string;
+  tomorrowSummaryLabel: string;
+  tomorrowSummaryHint: string;
+  tomorrowNotificationTitle: string;
+  tomorrowNotificationBodyMore: string;
+  hikeNotificationTitle: string;
+  hikeNotificationBody: string;
+  priceListCheckedLine: string;
+  viewBilled: string;
+  viewMine: string;
+  myShareMonthlyLabel: string;
+  shareSectionTitle: string;
+  shareNotShared: string;
+  shareStart: string;
+  shareEdit: string;
+  shareSheetTitle: string;
+  shareIntro: string;
+  sharePeople: string;
+  shareAddPersonPlaceholder: string;
+  shareAdd: string;
+  shareMethod: string;
+  splitEqual: string;
+  splitFixed: string;
+  splitPercent: string;
+  shareRestIsYours: string;
+  sharePayer: string;
+  sharePaysBill: string;
+  shareYou: string;
+  sharePreview: string;
+  shareOver: string;
+  shareSavingTip: string;
+  shareStop: string;
+  shareCollectOneBody: string;
+  shareCollectEachBody: string;
+  shareCollectTotalBody: string;
+  shareOweBody: string;
+  settlementTitle: string;
+  settlementNothing: string;
+  settlementNoShares: string;
+  settlementAllSettled: string;
+  settlementMarkSettled: string;
+  settlementSettled: string;
+  settlementOffsetNote: string;
+  settlementShareText: string;
+  settlementShareImage: string;
+  settlementMessageHeader: string;
+  settlementFooter: string;
+  settlementPeople: string;
+  settlementPeopleHint: string;
+  settlementRename: string;
+  settlementRemovePersonTitle: string;
+  settlementRemovePersonBody: string;
 };
 
 export const strings: Record<Language, Strings> = {
@@ -629,6 +720,97 @@ export const strings: Record<Language, Strings> = {
     noRemindersScheduled: "Noch keine Erinnerungen geplant",
     weekAheadTitle: "Diese Woche verlängert: {n}",
     weekAheadBody: "{total} in den nächsten 7 Tagen. Nutzt du noch alles?",
+    remainingTitle: "Diesen Monat noch abzubuchen",
+    remainingDetail: "Noch {n} · nächste am {date}",
+    remainingNone: "Diesen Monat wird nichts mehr abgebucht",
+    widgetOpenToUpdate: "Öffne Subslip zum Aktualisieren",
+    untilPaydayLine: "Bis zum Zahltag ({date}): {amount}",
+    setPaydayCta: "Lege deinen Zahltag fest, um zu sehen, was vorher abgeht",
+    trialsExpectedLine: "+{amount} erwartet nach Ende der Testphasen",
+    trialsExpectedTitle: "Erwartet nach Ende der Testphase",
+    byMethodTitle: "Diesen Monat nach Zahlungsart",
+    methodNone: "Keine Zahlungsart",
+    methodCard: "Karte",
+    methodBank: "Bankkonto",
+    methodWallet: "Wallet",
+    methodOther: "Sonstiges",
+    paymentMethodTitle: "Zahlungsart",
+    paymentMethodPlaceholder: "z. B. Visa 1234, PayPal",
+    paymentMethodNeedsLabel: "Gib zuerst einen Namen für die Zahlungsart ein.",
+    paydayTitle: "Zahltag",
+    paydayIntro: "Sieh, was bis zum nächsten Zahltag abgebucht wird. Nur auf diesem Gerät gespeichert.",
+    paydayNone: "Nicht festgelegt",
+    paydayMonthly: "Monatlich an einem Tag",
+    paydayLastDay: "Letzter Tag des Monats",
+    paydayLastBusinessDay: "Letzter Werktag",
+    paydayTwice: "Zweimal im Monat",
+    paydayBiweekly: "Alle 2 Wochen",
+    paydayWeekly: "Wöchentlich",
+    paydayDayLabel: "Tag des Monats",
+    paydayDaysLabel: "Tage des Monats",
+    paydayShortMonthHint: "In kürzeren Monaten ist es der letzte Tag.",
+    paydayWeekendLabel: "Fällt er aufs Wochenende",
+    weekendNone: "Datum beibehalten",
+    weekendBefore: "Werktag davor",
+    weekendAfter: "Werktag danach",
+    paydayRecentLabel: "Wähle einen kürzlichen Zahltag",
+    paydayWeekdayLabel: "Wochentag",
+    paydayNextLine: "Nächster Zahltag: {date}",
+    paydaySummaryMonthly: "Jeden Monat am {day}.",
+    paydaySummaryTwice: "Am {a}. und {b}. jedes Monats",
+    paydaySummaryBiweekly: "Alle 2 Wochen (ab {date})",
+    paydaySummaryWeekly: "Jede Woche: {weekday}",
+    tomorrowSummaryLabel: "Zusammenfassung am Vorabend",
+    tomorrowSummaryHint: "Am Abend vor einem Abbuchungstag nennt eine Mitteilung alles, was morgen fällig ist.",
+    tomorrowNotificationTitle: "Morgen werden {total} abgebucht",
+    tomorrowNotificationBodyMore: "{names} und {n} weitere",
+    hikeNotificationTitle: "{name} hat den Preis erhöht",
+    hikeNotificationBody: "{old} → {new} (+{pct} %). Tippe zum Aktualisieren oder Überprüfen.",
+    priceListCheckedLine: "Katalogpreise zuletzt geprüft am {date}",
+    viewBilled: "Abgerechnet",
+    viewMine: "Mein Anteil",
+    myShareMonthlyLabel: "Mein Anteil pro Monat",
+    shareSectionTitle: "Kosten teilen",
+    shareNotShared: "Nicht geteilt. Teile es mit Familie oder Freunden, um deinen Anteil zu sehen.",
+    shareStart: "Dieses Abo teilen",
+    shareEdit: "Aufteilung bearbeiten",
+    shareSheetTitle: "Teilen",
+    shareIntro: "Namen bleiben auf diesem Gerät. Die anderen brauchen die App nicht.",
+    sharePeople: "Geteilt mit",
+    shareAddPersonPlaceholder: "Namen hinzufügen",
+    shareAdd: "Hinzufügen",
+    shareMethod: "Aufteilung",
+    splitEqual: "Gleichmäßig",
+    splitFixed: "Feste Beträge",
+    splitPercent: "Prozent",
+    shareRestIsYours: "Der Rest ist dein Anteil.",
+    sharePayer: "Wer die Rechnung zahlt",
+    sharePaysBill: "zahlt",
+    shareYou: "Du",
+    sharePreview: "Anteile an der Rechnung",
+    shareOver: "Das ist mehr als die Rechnung.",
+    shareSavingTip: "In diesem Tarif ist Platz für {n} weitere → etwa {amount} pro Person",
+    shareStop: "Nicht mehr teilen",
+    shareCollectOneBody: "Sammle {amount} von {names} ein.",
+    shareCollectEachBody: "Sammle je {amount} von {names} ein.",
+    shareCollectTotalBody: "Sammle insgesamt {amount} von {names} ein.",
+    shareOweBody: "Dein Anteil: {amount}, an {name}.",
+    settlementTitle: "Abrechnen",
+    settlementNothing: "Diesen Monat gibt es nichts abzurechnen.",
+    settlementNoShares: "Teile ein Abo in seiner Detailansicht, um hier zu sehen, wer wem was schuldet.",
+    settlementAllSettled: "Diesen Monat alles abgerechnet",
+    settlementMarkSettled: "Als erledigt markieren",
+    settlementSettled: "Erledigt",
+    settlementOffsetNote: "Gegenseitige Beträge werden verrechnet (mit − angezeigt).",
+    settlementShareText: "Als Text senden",
+    settlementShareImage: "Als Bild senden",
+    settlementMessageHeader: "Kosten teilen · {month}",
+    settlementFooter: "Geteilt mit Subslip",
+    settlementPeople: "Personen",
+    settlementPeopleHint: "Tippe auf einen Namen, um ihn zu ändern.",
+    settlementRename: "Umbenennen",
+    settlementRemovePersonTitle: "{name} entfernen?",
+    settlementRemovePersonBody: "Die Person wird aus allen Aufteilungen entfernt.",
   },
   fr: {
     overview: 'Accueil',
@@ -937,6 +1119,97 @@ export const strings: Record<Language, Strings> = {
     noRemindersScheduled: "Aucun rappel programmé",
     weekAheadTitle: "Renouvelés cette semaine : {n}",
     weekAheadBody: "{total} sur les 7 prochains jours. Tu utilises encore tout ?",
+    remainingTitle: "Reste à prélever ce mois-ci",
+    remainingDetail: "Encore {n} · prochain le {date}",
+    remainingNone: "Plus rien à prélever ce mois-ci",
+    widgetOpenToUpdate: "Ouvrez Subslip pour mettre à jour",
+    untilPaydayLine: "Jusqu'au jour de paie ({date}) : {amount}",
+    setPaydayCta: "Indiquez votre jour de paie pour voir ce qui part avant",
+    trialsExpectedLine: "+{amount} prévus après la fin des essais gratuits",
+    trialsExpectedTitle: "Prévu après la fin de l'essai gratuit",
+    byMethodTitle: "Ce mois-ci par moyen de paiement",
+    methodNone: "Aucun moyen de paiement",
+    methodCard: "Carte",
+    methodBank: "Compte bancaire",
+    methodWallet: "Portefeuille",
+    methodOther: "Autre",
+    paymentMethodTitle: "Moyen de paiement",
+    paymentMethodPlaceholder: "ex. Visa 1234, PayPal",
+    paymentMethodNeedsLabel: "Saisissez d'abord un nom pour le moyen de paiement.",
+    paydayTitle: "Jour de paie",
+    paydayIntro: "Voyez ce qui sera prélevé avant votre prochaine paie. Enregistré uniquement sur cet appareil.",
+    paydayNone: "Non défini",
+    paydayMonthly: "Un jour fixe par mois",
+    paydayLastDay: "Dernier jour du mois",
+    paydayLastBusinessDay: "Dernier jour ouvré",
+    paydayTwice: "Deux fois par mois",
+    paydayBiweekly: "Toutes les 2 semaines",
+    paydayWeekly: "Chaque semaine",
+    paydayDayLabel: "Jour du mois",
+    paydayDaysLabel: "Jours du mois",
+    paydayShortMonthHint: "Les mois plus courts, c'est le dernier jour.",
+    paydayWeekendLabel: "S'il tombe un week-end",
+    weekendNone: "Garder la date",
+    weekendBefore: "Jour ouvré avant",
+    weekendAfter: "Jour ouvré après",
+    paydayRecentLabel: "Choisissez une paie récente",
+    paydayWeekdayLabel: "Jour de la semaine",
+    paydayNextLine: "Prochaine paie : {date}",
+    paydaySummaryMonthly: "Chaque mois le {day}",
+    paydaySummaryTwice: "Le {a} et le {b} de chaque mois",
+    paydaySummaryBiweekly: "Toutes les 2 semaines (depuis le {date})",
+    paydaySummaryWeekly: "Chaque semaine : {weekday}",
+    tomorrowSummaryLabel: "Récapitulatif la veille au soir",
+    tomorrowSummaryHint: "La veille d'un prélèvement, une seule notification liste tout ce qui est dû le lendemain.",
+    tomorrowNotificationTitle: "Demain : {total} seront prélevés",
+    tomorrowNotificationBodyMore: "{names} et {n} de plus",
+    hikeNotificationTitle: "{name} augmente son prix",
+    hikeNotificationBody: "{old} → {new} (+{pct} %). Touchez pour mettre à jour ou revoir.",
+    priceListCheckedLine: "Prix du catalogue vérifiés le {date}",
+    viewBilled: "Facturé",
+    viewMine: "Ma part",
+    myShareMonthlyLabel: "Ma part par mois",
+    shareSectionTitle: "Partage des frais",
+    shareNotShared: "Non partagé. Partagez-le avec votre famille ou vos amis pour voir votre part.",
+    shareStart: "Partager cet abonnement",
+    shareEdit: "Modifier le partage",
+    shareSheetTitle: "Partager",
+    shareIntro: "Les noms restent sur cet appareil. Les autres n'ont pas besoin de l'app.",
+    sharePeople: "Partagé avec",
+    shareAddPersonPlaceholder: "Ajouter un nom",
+    shareAdd: "Ajouter",
+    shareMethod: "Répartition",
+    splitEqual: "À parts égales",
+    splitFixed: "Montants fixes",
+    splitPercent: "Pourcentages",
+    shareRestIsYours: "Le reste est votre part.",
+    sharePayer: "Qui paie la facture",
+    sharePaysBill: "payeur",
+    shareYou: "Vous",
+    sharePreview: "Part de chacun",
+    shareOver: "Le total dépasse la facture.",
+    shareSavingTip: "Cette formule a de la place pour {n} de plus → environ {amount} chacun",
+    shareStop: "Arrêter le partage",
+    shareCollectOneBody: "Récupérez {amount} auprès de {names}.",
+    shareCollectEachBody: "Récupérez {amount} chacun auprès de {names}.",
+    shareCollectTotalBody: "Récupérez {amount} au total auprès de {names}.",
+    shareOweBody: "Votre part : {amount}, à {name}.",
+    settlementTitle: "Régler les comptes",
+    settlementNothing: "Rien à régler ce mois-ci.",
+    settlementNoShares: "Partagez un abonnement depuis sa fiche pour voir ici qui doit quoi à qui.",
+    settlementAllSettled: "Tout est réglé ce mois-ci",
+    settlementMarkSettled: "Marquer comme réglé",
+    settlementSettled: "Réglé",
+    settlementOffsetNote: "Les sommes dues dans les deux sens se compensent (affichées avec −).",
+    settlementShareText: "Envoyer en texte",
+    settlementShareImage: "Envoyer en image",
+    settlementMessageHeader: "Frais partagés · {month}",
+    settlementFooter: "Partagé avec Subslip",
+    settlementPeople: "Personnes",
+    settlementPeopleHint: "Touchez un nom pour le modifier.",
+    settlementRename: "Renommer",
+    settlementRemovePersonTitle: "Retirer {name} ?",
+    settlementRemovePersonBody: "Cette personne sera retirée de tous les partages.",
   },
   en: {
     overview: 'Overview',
@@ -1245,6 +1518,97 @@ export const strings: Record<Language, Strings> = {
     noRemindersScheduled: "No reminders scheduled yet",
     weekAheadTitle: "Renewing this week: {n}",
     weekAheadBody: "{total} goes out in the next 7 days. Still using all of them?",
+    remainingTitle: "Still to be charged this month",
+    remainingDetail: "{n} left · next {date}",
+    remainingNone: "Nothing left to be charged this month",
+    widgetOpenToUpdate: "Open Subslip to update",
+    untilPaydayLine: "Until payday ({date}): {amount}",
+    setPaydayCta: "Set your payday to see what goes out before it",
+    trialsExpectedLine: "+{amount} expected after free trials end",
+    trialsExpectedTitle: "Expected after the free trial ends",
+    byMethodTitle: "This month by payment method",
+    methodNone: "No payment method",
+    methodCard: "Card",
+    methodBank: "Bank account",
+    methodWallet: "Wallet",
+    methodOther: "Other",
+    paymentMethodTitle: "Payment method",
+    paymentMethodPlaceholder: "e.g. Visa 1234, PayPal",
+    paymentMethodNeedsLabel: "Type a name for the payment method first.",
+    paydayTitle: "Payday",
+    paydayIntro: "See what will be charged before your next payday. Stored only on this device.",
+    paydayNone: "Not set",
+    paydayMonthly: "Monthly on a day",
+    paydayLastDay: "Last day of the month",
+    paydayLastBusinessDay: "Last business day",
+    paydayTwice: "Twice a month",
+    paydayBiweekly: "Every 2 weeks",
+    paydayWeekly: "Weekly",
+    paydayDayLabel: "Day of the month",
+    paydayDaysLabel: "Days of the month",
+    paydayShortMonthHint: "In shorter months it falls on the last day.",
+    paydayWeekendLabel: "If it falls on a weekend",
+    weekendNone: "Keep the date",
+    weekendBefore: "Business day before",
+    weekendAfter: "Business day after",
+    paydayRecentLabel: "Pick a recent payday",
+    paydayWeekdayLabel: "Day of the week",
+    paydayNextLine: "Next payday: {date}",
+    paydaySummaryMonthly: "Every month on day {day}",
+    paydaySummaryTwice: "Days {a} and {b} of each month",
+    paydaySummaryBiweekly: "Every 2 weeks (from {date})",
+    paydaySummaryWeekly: "Every week: {weekday}",
+    tomorrowSummaryLabel: "Evening-before summary",
+    tomorrowSummaryHint: "The evening before a charge day, one notification lists everything due tomorrow.",
+    tomorrowNotificationTitle: "Tomorrow: {total} will be charged",
+    tomorrowNotificationBodyMore: "{names} and {n} more",
+    hikeNotificationTitle: "{name} raised its price",
+    hikeNotificationBody: "{old} → {new} (+{pct}%). Tap to update or review it.",
+    priceListCheckedLine: "Catalog prices last checked {date}",
+    viewBilled: "Billed",
+    viewMine: "My share",
+    myShareMonthlyLabel: "My share per month",
+    shareSectionTitle: "Split cost",
+    shareNotShared: "Not shared. Split it with family or friends to see your own share.",
+    shareStart: "Split this subscription",
+    shareEdit: "Edit split",
+    shareSheetTitle: "Split",
+    shareIntro: "Names stay on this device. The others don't need the app.",
+    sharePeople: "Shared with",
+    shareAddPersonPlaceholder: "Add a name",
+    shareAdd: "Add",
+    shareMethod: "How to split",
+    splitEqual: "Equally",
+    splitFixed: "Fixed amounts",
+    splitPercent: "Percentages",
+    shareRestIsYours: "Whatever is left is your part.",
+    sharePayer: "Who pays the bill",
+    sharePaysBill: "payer",
+    shareYou: "You",
+    sharePreview: "Each part of the bill",
+    shareOver: "These add up to more than the bill.",
+    shareSavingTip: "This plan has room for {n} more → about {amount} each",
+    shareStop: "Stop sharing",
+    shareCollectOneBody: "Collect {amount} from {names}.",
+    shareCollectEachBody: "Collect {amount} each from {names}.",
+    shareCollectTotalBody: "Collect {amount} in total from {names}.",
+    shareOweBody: "Your part: {amount}, to {name}.",
+    settlementTitle: "Settle up",
+    settlementNothing: "Nothing to settle this month.",
+    settlementNoShares: "Split a subscription from its detail screen to see who owes whom here.",
+    settlementAllSettled: "All settled this month",
+    settlementMarkSettled: "Mark as settled",
+    settlementSettled: "Settled",
+    settlementOffsetNote: "Amounts owed both ways are offset (shown with −).",
+    settlementShareText: "Send as text",
+    settlementShareImage: "Send as image",
+    settlementMessageHeader: "Split costs · {month}",
+    settlementFooter: "Split with Subslip",
+    settlementPeople: "People",
+    settlementPeopleHint: "Tap a name to rename it.",
+    settlementRename: "Rename",
+    settlementRemovePersonTitle: "Remove {name}?",
+    settlementRemovePersonBody: "They will be taken out of every split.",
   },
   es: {
     overview: 'Resumen',
@@ -1554,6 +1918,97 @@ export const strings: Record<Language, Strings> = {
     noRemindersScheduled: "Aún no hay recordatorios programados",
     weekAheadTitle: "Se renuevan esta semana: {n}",
     weekAheadBody: "{total} en los próximos 7 días. ¿Sigues usándolas todas?",
+    remainingTitle: "Queda por cobrar este mes",
+    remainingDetail: "Quedan {n} · el próximo el {date}",
+    remainingNone: "No queda nada por cobrar este mes",
+    widgetOpenToUpdate: "Abre Subslip para actualizar",
+    untilPaydayLine: "Hasta el día de cobro ({date}): {amount}",
+    setPaydayCta: "Indica tu día de cobro para ver lo que sale antes",
+    trialsExpectedLine: "+{amount} previstos al terminar las pruebas gratis",
+    trialsExpectedTitle: "Previsto al terminar la prueba gratis",
+    byMethodTitle: "Este mes por método de pago",
+    methodNone: "Sin método de pago",
+    methodCard: "Tarjeta",
+    methodBank: "Cuenta bancaria",
+    methodWallet: "Monedero",
+    methodOther: "Otro",
+    paymentMethodTitle: "Método de pago",
+    paymentMethodPlaceholder: "p. ej. Visa 1234, PayPal",
+    paymentMethodNeedsLabel: "Primero escribe un nombre para el método de pago.",
+    paydayTitle: "Día de cobro",
+    paydayIntro: "Mira lo que se cobrará antes de tu próximo sueldo. Solo se guarda en este dispositivo.",
+    paydayNone: "Sin definir",
+    paydayMonthly: "Un día fijo al mes",
+    paydayLastDay: "Último día del mes",
+    paydayLastBusinessDay: "Último día hábil",
+    paydayTwice: "Dos veces al mes",
+    paydayBiweekly: "Cada 2 semanas",
+    paydayWeekly: "Cada semana",
+    paydayDayLabel: "Día del mes",
+    paydayDaysLabel: "Días del mes",
+    paydayShortMonthHint: "En los meses más cortos es el último día.",
+    paydayWeekendLabel: "Si cae en fin de semana",
+    weekendNone: "Mantener la fecha",
+    weekendBefore: "Día hábil anterior",
+    weekendAfter: "Día hábil siguiente",
+    paydayRecentLabel: "Elige un cobro reciente",
+    paydayWeekdayLabel: "Día de la semana",
+    paydayNextLine: "Próximo cobro: {date}",
+    paydaySummaryMonthly: "Cada mes el día {day}",
+    paydaySummaryTwice: "Los días {a} y {b} de cada mes",
+    paydaySummaryBiweekly: "Cada 2 semanas (desde el {date})",
+    paydaySummaryWeekly: "Cada semana: {weekday}",
+    tomorrowSummaryLabel: "Resumen la noche anterior",
+    tomorrowSummaryHint: "La noche antes de un cobro, una sola notificación con todo lo que se cobra mañana.",
+    tomorrowNotificationTitle: "Mañana se cobrarán {total}",
+    tomorrowNotificationBodyMore: "{names} y {n} más",
+    hikeNotificationTitle: "{name} ha subido su precio",
+    hikeNotificationBody: "{old} → {new} (+{pct} %). Toca para actualizar o revisar.",
+    priceListCheckedLine: "Precios del catálogo revisados el {date}",
+    viewBilled: "Cobrado",
+    viewMine: "Mi parte",
+    myShareMonthlyLabel: "Mi parte al mes",
+    shareSectionTitle: "Gastos compartidos",
+    shareNotShared: "No compartida. Compártela con familia o amigos para ver tu parte.",
+    shareStart: "Compartir esta suscripción",
+    shareEdit: "Editar reparto",
+    shareSheetTitle: "Compartir",
+    shareIntro: "Los nombres se quedan en este dispositivo. Los demás no necesitan la app.",
+    sharePeople: "Compartida con",
+    shareAddPersonPlaceholder: "Añadir un nombre",
+    shareAdd: "Añadir",
+    shareMethod: "Cómo repartir",
+    splitEqual: "A partes iguales",
+    splitFixed: "Importes fijos",
+    splitPercent: "Porcentajes",
+    shareRestIsYours: "Lo que sobra es tu parte.",
+    sharePayer: "Quién paga la factura",
+    sharePaysBill: "paga",
+    shareYou: "Tú",
+    sharePreview: "Parte de cada uno",
+    shareOver: "Suma más que la factura.",
+    shareSavingTip: "Este plan tiene sitio para {n} más → unos {amount} cada uno",
+    shareStop: "Dejar de compartir",
+    shareCollectOneBody: "Cobra {amount} a {names}.",
+    shareCollectEachBody: "Cobra {amount} a cada uno: {names}.",
+    shareCollectTotalBody: "Cobra {amount} en total a {names}.",
+    shareOweBody: "Tu parte: {amount}, para {name}.",
+    settlementTitle: "Ajustar cuentas",
+    settlementNothing: "Nada que ajustar este mes.",
+    settlementNoShares: "Comparte una suscripción desde su ficha para ver aquí quién debe a quién.",
+    settlementAllSettled: "Todo ajustado este mes",
+    settlementMarkSettled: "Marcar como pagado",
+    settlementSettled: "Pagado",
+    settlementOffsetNote: "Lo que se debe en ambos sentidos se compensa (se muestra con −).",
+    settlementShareText: "Enviar como texto",
+    settlementShareImage: "Enviar como imagen",
+    settlementMessageHeader: "Gastos compartidos · {month}",
+    settlementFooter: "Repartido con Subslip",
+    settlementPeople: "Personas",
+    settlementPeopleHint: "Toca un nombre para cambiarlo.",
+    settlementRename: "Cambiar nombre",
+    settlementRemovePersonTitle: "¿Quitar a {name}?",
+    settlementRemovePersonBody: "Se quitará de todos los repartos.",
   },
   it,
   pt,

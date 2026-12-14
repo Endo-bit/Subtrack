@@ -16,6 +16,10 @@ export type ReceiptData = {
   yearlyTotal: number;
   lifetimeTotal: number;
   workHours: number | null;
+  /** Monthly amount per line under the current view ("my share"); billed monthly when unset. */
+  amountFor?: (s: Subscription) => number;
+  /** Shown under the heading when the receipt is in "my share" view. */
+  viewNote?: string;
 };
 
 /**
@@ -44,6 +48,7 @@ export function ReceiptCard({
     <View style={styles.paper} collapsable={false}>
       <Text style={styles.brand}>SUBSLIP</Text>
       <Text style={styles.heading}>{t.receiptHeading}</Text>
+      {!!data.viewNote && <Text style={styles.meta}>{data.viewNote}</Text>}
       <Text style={styles.meta}>{new Date().toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' })}</Text>
       <Divider />
       {shown.map((s) => (
@@ -51,7 +56,7 @@ export function ReceiptCard({
           <Text style={styles.item} numberOfLines={1}>
             {s.name}
           </Text>
-          <Text style={styles.amount}>{money(monthly(s, convert))}</Text>
+          <Text style={styles.amount}>{money(data.amountFor ? data.amountFor(s) : monthly(s, convert))}</Text>
         </View>
       ))}
       {hidden > 0 && <Text style={styles.meta}>+{hidden}</Text>}

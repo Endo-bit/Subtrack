@@ -1,6 +1,6 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { ExternalLink, Globe, Sparkles, Trash2 } from 'lucide-react-native';
-import React, { useState } from 'react';
+import { Href, router, useLocalSearchParams } from 'expo-router';
+import { CreditCard, ExternalLink, Globe, Sparkles, Trash2, Users } from 'lucide-react-native';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Linking,
@@ -14,12 +14,16 @@ import {
 } from 'react-native';
 import { BillingDatePicker } from '@/components/BillingDatePicker';
 import { ServiceLogo } from '@/components/ServiceLogo';
+import { ShareSheet } from '@/components/ShareSheet';
+import { methodTypeLabel } from '@/components/UpcomingCard';
 import { useSubTrack } from '@/context/SubTrackContext';
 import { AlternativeKind, ALTERNATIVES } from '@/data/alternatives';
 import { theme } from '@/constants/theme';
 import { track } from '@/utils/analytics';
-import { BillingCycle, ServicePlan } from '@/types/subscription';
-import { formatMoney } from '@/utils/currency';
+import { BillingCycle, PaymentMethodType, ServicePlan } from '@/types/subscription';
+import { convertAmount, formatMoney, roundForCurrency } from '@/utils/currency';
+import { listPriceIn } from '@/utils/priceList';
+import { billingCurrency, effectivePayer, isShared, myShareRatio, personName, splitAmount } from '@/utils/split';
 import { lifetimeSpend } from '@/utils/insights';
 import {
   computeNextBillingFromStart,
@@ -43,6 +47,9 @@ export default function SubscriptionDetailScreen() {
     convert,
     priceHikes,
     applyPriceHike,
+    catalogPrice,
+    exchangeRates,
+    people,
   } = useSubTrack();
   const dark = useColorScheme() === 'dark';
   const sub = subscriptions.find((s) => s.id === id);
@@ -50,6 +57,10 @@ export default function SubscriptionDetailScreen() {
   const [editingPlan, setEditingPlan] = useState(false);
   const [customPrice, setCustomPrice] = useState('');
   const [planEffective, setPlanEffective] = useState(() => new Date());
+  const [shareOpen, setShareOpen] = useState(false);
+  const [methodLabel, setMethodLabel] = useState(sub?.paymentMethod?.label ?? '');
+  const subMethodLabel = sub?.paymentMethod?.label ?? '';
+  useEffect(() => setMethodLabel(subMethodLabel), [subMethodLabel]);
 
   if (!sub) {
     return (
@@ -64,7 +75,27 @@ export default function SubscriptionDetailScreen() {
 
   const presetId = sub.id.replace(/-\d+$/, '');
   const preset = presetServices.find((p) => p.id === presetId);
-  const plans = sub.plans?.length ? sub.plans : preset?.plans ?? [];
+  // The catalogue's plans carry current prices (and member limits); the copy saved on the
+  // subscription is only a fallback for services no longer in the catalogue.
+  const plans = preset?.plans?.length ? preset.plans : sub.plans ?? [];
+  const billedIn = billingCurrency(sub, currency);
+
+  /**
+   * A plan's price in the currency this subscription is billed in. The published price for that
+   * market when there is one (`exact`), otherwise the euro price converted and rounded.
+   */
+  const priceFor = (plan: ServicePlan): { amount: number; exact: boolean } => {
+    const list = listPriceIn(plan, billedIn);
+    if (list !== null) return { amount: list, exact: true };
+    if (!sub.currency) {
+      const c = catalogPrice(plan.price, plan.prices);
+      if (c.currency === billedIn) return { amount: c.amount, exact: false };
+    }
+    if (exchangeRates?.[billedIn] && exchangeRates?.EUR) {
+      return { amount: roundForCurrency(convertAmount(plan.price, 'EUR', billedIn, exchangeRates), billedIn), exact: false };
+    }
+    return { amount: plan.price, exact: false };
+  };
   const cancelUrl = sub.cancelUrl ?? preset?.cancelUrl;
 
   const openCancel = () => {
@@ -88,7 +119,8 @@ export default function SubscriptionDetailScreen() {
   };
 
   const applyPlan = (plan: ServicePlan | null, priceOverride?: number) => {
-    const amount = priceOverride ?? plan?.price;
+    const priced = plan ? priceFor(plan) : null;
+    const amount = priceOverride ?? priced?.amount;
     if (amount === undefined || Number.isNaN(amount)) return;
     const effective = planEffective.toISOString();
     updateSubscription(sub.id, {
@@ -96,6 +128,8 @@ export default function SubscriptionDetailScreen() {
       billingCycle: plan?.billingCycle ?? sub.billingCycle,
       planName: plan?.name ?? t.customPlan,
       customPrice: !plan,
+      listPrice: plan && priced?.exact ? { currency: billedIn, amount: priced.amount } : undefined,
+      priceFromFx: false,
       planChangedAt: effective,
       nextBillingDate: computeNextBillingFromStart(
         subscriptionStartedAt(sub),
@@ -111,6 +145,26 @@ export default function SubscriptionDetailScreen() {
   const paidSoFar = lifetimeSpend(sub, convert);
   const hike = priceHikes.find((h) => h.subscription.id === sub.id);
   const alternatives = ALTERNATIVES[presetId] ?? [];
+  const shared = isShared(sub);
+  const split = shared ? splitAmount(sub.defaultPrice, billedIn, sub.share!) : null;
+  const splitParts = split?.ok ? split.parts : null;
+
+  const saveMethodLabel = () => {
+    const label = methodLabel.trim();
+    if (label === (sub.paymentMethod?.label ?? '')) return;
+    updateSubscription(sub.id, {
+      paymentMethod: label ? { label, type: sub.paymentMethod?.type ?? 'card' } : undefined,
+    });
+  };
+  const setMethodType = (type: PaymentMethodType) => {
+    const label = methodLabel.trim() || sub.paymentMethod?.label || '';
+    if (!label) {
+      // A type without a name would be an unnamed bucket; ask for the label first.
+      Alert.alert(t.paymentMethodTitle, t.paymentMethodNeedsLabel);
+      return;
+    }
+    updateSubscription(sub.id, { paymentMethod: { label, type } });
+  };
   const altLabel: Record<AlternativeKind, string> = {
     free: t.altFree,
     freeTier: t.altFreeTier,
@@ -149,6 +203,9 @@ export default function SubscriptionDetailScreen() {
         <Row label={t.dailyCostLabel} value={`${money(dailyCost(sub, convert))}${t.perDay}`} dark={dark} />
         <Row label={t.monthlyCostLabel} value={money(monthly(sub, convert))} dark={dark} />
         <Row label={t.yearlyCostLabel} value={money(yearly(sub, convert))} dark={dark} />
+        {shared && (
+          <Row label={t.myShareMonthlyLabel} value={money(monthly(sub, convert) * myShareRatio(sub, currency))} dark={dark} />
+        )}
         {paidSoFar > 0 && <Row label={t.lifetimeLabel} value={money(paidSoFar)} dark={dark} />}
         {sub.planChangedAt && (
           <Row
@@ -165,13 +222,79 @@ export default function SubscriptionDetailScreen() {
             {t.hikeCardTitle} ·{' '}
             {t.hikeLine
               .replace('{name}', sub.name)
-              .replace('{old}', money(hike.trackedPrice))
-              .replace('{new}', money(hike.currentPrice))
+              .replace('{old}', formatMoney(hike.trackedPrice, hike.currency))
+              .replace('{new}', formatMoney(hike.currentPrice, hike.currency))
               .replace('{pct}', String(hike.pct))}
           </Text>
           <Text style={styles.hikeCta}>{t.hikeUpdate} →</Text>
         </Pressable>
       )}
+
+      <View style={[styles.card, dark && styles.cardDark]}>
+        <View style={styles.altHeader}>
+          <Users size={16} color={theme.accent} />
+          <Text style={[styles.sectionTitle, dark && styles.textLight]}>{t.shareSectionTitle}</Text>
+        </View>
+        {shared && splitParts ? (
+          <>
+            {splitParts.map((p) => (
+              <View key={p.id} style={styles.splitRow}>
+                <Text style={[styles.splitName, dark && styles.textLight]} numberOfLines={1}>
+                  {personName(p.id, people, t.shareYou)}
+                  {p.id === effectivePayer(sub.share!) ? ` · ${t.sharePaysBill}` : ''}
+                </Text>
+                <Text style={[styles.splitAmount, dark && styles.textLight]}>{formatMoney(p.amount, billedIn)}</Text>
+              </View>
+            ))}
+          </>
+        ) : (
+          <Text style={styles.cancelNoticeText}>{t.shareNotShared}</Text>
+        )}
+        <View style={styles.inlineActions}>
+          <Pressable onPress={() => setShareOpen(true)} accessibilityRole="button">
+            <Text style={styles.hikeCta}>{shared ? t.shareEdit : t.shareStart} →</Text>
+          </Pressable>
+          {shared && (
+            <Pressable onPress={() => router.push('/settlement' as Href)} accessibilityRole="button">
+              <Text style={styles.hikeCta}>{t.settlementTitle} →</Text>
+            </Pressable>
+          )}
+        </View>
+      </View>
+
+      <View style={[styles.card, dark && styles.cardDark]}>
+        <View style={styles.altHeader}>
+          <CreditCard size={16} color={theme.accent} />
+          <Text style={[styles.sectionTitle, dark && styles.textLight]}>{t.paymentMethodTitle}</Text>
+        </View>
+        <TextInput
+          value={methodLabel}
+          onChangeText={setMethodLabel}
+          onEndEditing={saveMethodLabel}
+          onBlur={saveMethodLabel}
+          placeholder={t.paymentMethodPlaceholder}
+          placeholderTextColor={theme.textMuted}
+          maxLength={40}
+          returnKeyType="done"
+          style={[styles.input, dark && styles.inputDark]}
+        />
+        <View style={styles.chipRow}>
+          {(['card', 'bank', 'wallet', 'other'] as PaymentMethodType[]).map((type) => {
+            const active = sub.paymentMethod?.type === type;
+            return (
+              <Pressable
+                key={type}
+                onPress={() => setMethodType(type)}
+                style={[styles.chip, active && styles.chipActive]}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+              >
+                <Text style={[styles.chipText, active && styles.chipTextActive]}>{methodTypeLabel(type, t)}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
 
       {sub.note && (
         <View style={[styles.card, dark && styles.cardDark]}>
@@ -236,7 +359,9 @@ export default function SubscriptionDetailScreen() {
                   {plan.name}
                   {isCurrent ? ` · ${t.currentPlanLabel}` : ''}
                 </Text>
-                <Text style={styles.planPrice}>{money(plan.price)}</Text>
+                <Text style={styles.planPrice}>
+                  {(({ amount, exact }) => `${exact ? '' : '≈'}${formatMoney(amount, billedIn)}`)(priceFor(plan))}
+                </Text>
               </Pressable>
             );
           })}
@@ -260,6 +385,8 @@ export default function SubscriptionDetailScreen() {
           </Pressable>
         </View>
       )}
+
+      <ShareSheet sub={sub} visible={shareOpen} onClose={() => setShareOpen(false)} />
 
       <Pressable onPress={confirmDelete} style={styles.deleteRow}>
         <Trash2 size={18} color="#DC2626" />
@@ -398,4 +525,13 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   deleteText: { color: '#FF3B30', fontWeight: '700', fontSize: 15 },
+  splitRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, gap: 10 },
+  splitName: { flex: 1, fontSize: 15, color: theme.text },
+  splitAmount: { fontSize: 15, fontWeight: '700', color: theme.text },
+  inlineActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 18, marginTop: 10 },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
+  chip: { paddingVertical: 7, paddingHorizontal: 12, borderRadius: 9999, backgroundColor: theme.cream },
+  chipActive: { backgroundColor: theme.accent },
+  chipText: { fontSize: 13, fontWeight: '600', color: theme.textMuted },
+  chipTextActive: { color: '#FFF' },
 });

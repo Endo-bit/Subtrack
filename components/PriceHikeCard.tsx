@@ -11,10 +11,9 @@ import { formatMoney } from '@/utils/currency';
  * totals and reminders stay true) or decide it's time to cancel.
  */
 export function PriceHikeCard() {
-  const { t, currency, priceHikes, applyPriceHike, dismissPriceHike } = useSubTrack();
+  const { t, priceHikes, applyPriceHike, dismissPriceHike } = useSubTrack();
   const dark = useColorScheme() === 'dark';
   if (priceHikes.length === 0) return null;
-  const money = (n: number) => formatMoney(n, currency);
 
   return (
     <View style={[styles.card, { backgroundColor: dark ? theme.cardDark : theme.card }]}>
@@ -29,8 +28,8 @@ export function PriceHikeCard() {
           <Text style={[styles.line, dark && styles.textOnDark]}>
             {t.hikeLine
               .replace('{name}', h.subscription.name)
-              .replace('{old}', money(h.trackedPrice))
-              .replace('{new}', money(h.currentPrice))
+              .replace('{old}', formatMoney(h.trackedPrice, h.currency))
+              .replace('{new}', formatMoney(h.currentPrice, h.currency))
               .replace('{pct}', String(h.pct))}
           </Text>
           <View style={styles.actions}>

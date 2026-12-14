@@ -18,14 +18,14 @@ import { theme } from '@/constants/theme';
 import { useSubTrack } from '@/context/SubTrackContext';
 import { track } from '@/utils/analytics';
 import { totalLifetimeSpend, workHours } from '@/utils/insights';
-import { monthly } from '@/utils/subscription';
 
 /**
  * "What's on your receipt?" — the share format people already post by hand ("I pay for these 8
  * subscriptions, ~$100/month"). Preview and exported image are the same component.
  */
 export function ReceiptSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const { t, currency, locale, subscriptions, convert, hourlyWage, updateSettings } = useSubTrack();
+  const { t, currency, locale, subscriptions, convert, hourlyWage, updateSettings, viewMonthly, viewFactor, amountView } =
+    useSubTrack();
   const dark = useColorScheme() === 'dark';
   const cardRef = useRef<View>(null);
   const [sharing, setSharing] = useState(false);
@@ -39,16 +39,18 @@ export function ReceiptSheet({ visible, onClose }: { visible: boolean; onClose: 
   const data: ReceiptData = useMemo(() => {
     const items = subscriptions
       .filter((s) => !s.isCancelled)
-      .sort((a, b) => monthly(b, convert) - monthly(a, convert));
-    const monthlyTotal = items.reduce((sum, s) => sum + monthly(s, convert), 0);
+      .sort((a, b) => viewMonthly(b) - viewMonthly(a));
+    const monthlyTotal = items.reduce((sum, s) => sum + viewMonthly(s), 0);
     return {
       items,
       monthlyTotal,
       yearlyTotal: monthlyTotal * 12,
-      lifetimeTotal: totalLifetimeSpend(items, convert),
+      lifetimeTotal: items.reduce((sum, s) => sum + totalLifetimeSpend([s], convert) * viewFactor(s), 0),
       workHours: workHours(monthlyTotal * 12, hourlyWage),
+      amountFor: viewMonthly,
+      viewNote: amountView === 'mine' ? t.viewMine : undefined,
     };
-  }, [subscriptions, convert, hourlyWage]);
+  }, [subscriptions, convert, hourlyWage, viewMonthly, viewFactor, amountView, t]);
 
   const onWageChange = (text: string) => {
     setWageText(text);

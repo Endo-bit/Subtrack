@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   fetchPriceList,
+  PRICE_LIST_URL,
   parsePriceList,
   PRICE_LIST_STORAGE_KEY,
   priceListIsStale,
@@ -31,6 +32,8 @@ export async function loadStoredPriceList(): Promise<StoredPriceList | null> {
  * cooperates, otherwise what's stored (possibly null — then the bundled prices apply).
  */
 export async function refreshPriceList(force = false): Promise<StoredPriceList | null> {
+  // No hosted list configured: bundled prices only, nothing stored or fetched.
+  if (!PRICE_LIST_URL) return null;
   const stored = await loadStoredPriceList();
   if (!force && !priceListIsStale(stored)) return stored;
   const list = await fetchPriceList();

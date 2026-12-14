@@ -1,9 +1,10 @@
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
+import { Href, router } from 'expo-router';
 import { GraduationCap, LayoutGrid, MessageSquare, Share2, ShieldCheck } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
-import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, useColorScheme, View } from 'react-native';
 import { FeedbackModal } from '@/components/FeedbackModal';
+import { describePayday, PaydaySheet } from '@/components/PaydaySheet';
 import { ShareSummarySheet } from '@/components/ShareSummarySheet';
 import { TutorialModal } from '@/components/TutorialModal';
 import { useSubTrack } from '@/context/SubTrackContext';
@@ -15,6 +16,7 @@ import { track } from '@/utils/analytics';
 import { proPriceSummary } from '@/utils/proPricing';
 import { getScheduledReminderSummary, sendTestNotification } from '@/utils/notifications';
 import { widgetDiagnostics } from '@/utils/widget';
+import { BUNDLED_PRICE_LIST_DATE } from '@/utils/priceList';
 
 export default function SettingsScreen() {
   const {
@@ -35,7 +37,12 @@ export default function SettingsScreen() {
     enableNotifications,
     proPriceOptions,
     themeMode,
+    payday,
+    tomorrowSummary,
+    people,
+    priceListUpdatedAt,
   } = useSubTrack();
+  const [paydayOpen, setPaydayOpen] = useState(false);
   const dark = useColorScheme() === 'dark';
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
@@ -241,6 +248,48 @@ export default function SettingsScreen() {
             </Pressable>
           </View>
         )}
+
+        {/* Evening-before summary */}
+        {reminderDays > 0 && (
+          <View style={[styles.reminderStatus, { backgroundColor: cardBg }]}>
+            <View style={styles.switchRow}>
+              <Text style={[styles.rowText, styles.flex, { color: textCol }]}>{t.tomorrowSummaryLabel}</Text>
+              <Switch
+                value={tomorrowSummary}
+                onValueChange={(v) => updateSettings({ tomorrowSummary: v })}
+                trackColor={{ true: theme.accent, false: undefined }}
+              />
+            </View>
+            <Text style={[styles.reminderStatusText, { color: textCol }]}>{t.tomorrowSummaryHint}</Text>
+          </View>
+        )}
+
+        {/* Money: payday and split costs */}
+        <View style={styles.group}>
+          <View style={styles.rowStack}>
+            <Pressable style={[styles.row, { backgroundColor: cardBg }]} onPress={() => setPaydayOpen(true)}>
+              <Text style={[styles.rowText, { color: textCol }]}>{t.paydayTitle}</Text>
+              <Text style={styles.notificationsOffText} numberOfLines={1}>
+                {describePayday(payday, t, locale)}
+              </Text>
+            </Pressable>
+            <Pressable style={[styles.row, { backgroundColor: cardBg }]} onPress={() => router.push('/settlement' as Href)}>
+              <Text style={[styles.rowText, { color: textCol }]}>{t.settlementTitle}</Text>
+              <Text style={styles.notificationsOffText}>{people.length > 0 ? String(people.length) : '→'}</Text>
+            </Pressable>
+          </View>
+          <Text style={[styles.reminderStatusText, { color: textCol }]}>
+            {t.priceListCheckedLine.replace(
+              '{date}',
+              new Date(`${priceListUpdatedAt ?? BUNDLED_PRICE_LIST_DATE}T12:00:00`).toLocaleDateString(locale, {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+              }),
+            )}
+          </Text>
+        </View>
+        <PaydaySheet visible={paydayOpen} onClose={() => setPaydayOpen(false)} />
 
         {/* Data (Pro) */}
         <View style={styles.group}>
@@ -479,6 +528,8 @@ const styles = StyleSheet.create({
   dangerText: { color: '#D64545' },
   notificationsOnText: { color: theme.success, fontWeight: '700' },
   notificationsOffText: { color: theme.accent, fontWeight: '700' },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  flex: { flex: 1 },
   reminderStatus: { borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12, marginTop: 8, gap: 8 },
   reminderStatusText: { fontSize: 13, opacity: 0.75 },
   badge: {

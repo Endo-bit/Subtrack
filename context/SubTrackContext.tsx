@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import createContextHook from '@nkzw/create-context-hook';
 import * as Haptics from 'expo-haptics';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Appearance, AppState } from 'react-native';
 import { PRESET_SERVICES } from '@/data/services';
 import { localeForLanguage, strings } from '@/i18n/strings';
@@ -280,12 +280,20 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
     [state.isPro, state.currency, state.exchangeRates],
   );
 
+  // What the store last said about Pro. The saved state can finish loading after RevenueCat has
+  // answered; without this, a stale saved flag would overwrite the live entitlement (an expired
+  // or refunded purchase would stay Pro, or a fresh purchase would look lost until the next
+  // update from the store).
+  const storeIsPro = useRef<boolean | null>(null);
+  const withStorePro = (s: State): State =>
+    storeIsPro.current === null ? s : { ...s, isPro: storeIsPro.current };
+
   useEffect(() => {
     const load = async () => {
       try {
         const v2 = await storage.getItem(storageKey);
         if (v2) {
-          setState(migrateState(JSON.parse(v2) as State));
+          setState(withStorePro(migrateState(JSON.parse(v2) as State)));
           return;
         }
         const v1 = await storage.getItem('subtrack-eu-state-v1');
@@ -295,7 +303,7 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
             ...parsed,
             subscriptions: parsed.subscriptions.filter((s) => !s.id.endsWith('-demo')),
           };
-          setState(withoutDemo);
+          setState(withStorePro(withoutDemo));
         }
       } catch {
         /* keep defaults */
@@ -315,7 +323,8 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
   // whole app at once; null hands control back to the phone's own setting.
   useEffect(() => {
     if (!hasLoaded) return;
-    Appearance.setColorScheme(state.themeMode === 'system' ? null : state.themeMode);
+    // react-native-web has no setColorScheme; guard so the web build doesn't crash on launch.
+    if (typeof Appearance.setColorScheme === 'function') Appearance.setColorScheme(state.themeMode === 'system' ? null : state.themeMode);
   }, [hasLoaded, state.themeMode]);
 
   const monthlyTotal = useMemo(
@@ -448,9 +457,15 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
     configurePurchases();
     linkAnalyticsUser(posthog.getDistinctId());
     fetchCustomerInfo().then((info) => {
-      if (info) setState((prev) => ({ ...prev, isPro: entitlementIsActive(info) }));
+      if (!info) return;
+      const isPro = entitlementIsActive(info);
+      storeIsPro.current = isPro;
+      setState((prev) => ({ ...prev, isPro }));
     });
-    return addEntitlementListener((isPro) => setState((prev) => ({ ...prev, isPro })));
+    return addEntitlementListener((isPro) => {
+      storeIsPro.current = isPro;
+      setState((prev) => ({ ...prev, isPro }));
+    });
   }, []);
 
   // Prices are never hardcoded in copy: StoreKit / Play returns them already formatted for the
@@ -461,7 +476,10 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
 
   const restorePurchases = useCallback(async (): Promise<boolean> => {
     const restored = await restorePurchasesRC();
-    if (restored) setState((prev) => ({ ...prev, isPro: true }));
+    if (restored) {
+      storeIsPro.current = true;
+      setState((prev) => ({ ...prev, isPro: true }));
+    }
     return restored;
   }, []);
 
