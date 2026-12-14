@@ -18,7 +18,7 @@ import {
   VatMode,
 } from '@/types/subscription';
 import { posthog, track } from '@/utils/analytics';
-import { convertAmount, CurrencyCode, detectDeviceCurrency, ExchangeRates, roundForCurrency } from '@/utils/currency';
+import { convertAmount, currencyDecimals, CurrencyCode, detectDeviceCurrency, ExchangeRates, roundForCurrency } from '@/utils/currency';
 import { exportBackupFile, exportCsvFile, pickBackupFile } from '@/utils/dataExport';
 import { DiagnosisRecord } from '@/utils/diagnosis';
 import { fetchExchangeRates, ratesAreStale } from '@/utils/exchangeRates';
@@ -717,8 +717,22 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
           if (s.currency) return s;
           const converted = convertAmount(s.defaultPrice, from, code, rates);
           const rounded = roundForCurrency(converted, code);
+          // Fixed split amounts are in the same currency as the price, so they move with it.
+          // Rounded down to whole minor units so the others never add up to more than the
+          // converted bill; any rounding slack stays with the user.
+          const share =
+            s.share && s.share.method === 'fixed'
+              ? {
+                  ...s.share,
+                  members: s.share.members.map((m) => {
+                    if (typeof m.value !== 'number') return m;
+                    const unit = 10 ** currencyDecimals(code);
+                    return { ...m, value: Math.floor(convertAmount(m.value, from, code, rates) * unit + 1e-9) / unit };
+                  }),
+                }
+              : s.share;
           // An exchange-rate price is not a list price: keep it out of hike detection.
-          return { ...s, defaultPrice: rounded, priceFromFx: true };
+          return { ...s, defaultPrice: rounded, priceFromFx: true, share };
         }),
       }));
       return 'ok';

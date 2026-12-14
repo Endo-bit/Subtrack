@@ -52,7 +52,19 @@ export type ReminderOptions = {
    * thing again a few hours apart.
    */
   tomorrowSummary?: boolean;
+  /**
+   * Set by buildReminderCandidates: charge days before this (local noon) are covered by the
+   * grouped summary. Later ones keep their own day-before reminder, so a phone that isn't
+   * opened for a while still gets every reminder.
+   */
+  tomorrowCoveredUntil?: number;
 };
+
+/** The first charge day (local noon) the grouped "tomorrow" summary no longer covers. */
+export function tomorrowWindowEnd(now: number): Date {
+  const today = new Date(now);
+  return new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1 + TOMORROW_DAYS, 12);
+}
 
 export type ReminderPayload = {
   kind: ReminderKind;
@@ -142,7 +154,11 @@ function candidatesForSubscription(
 ): ReminderCandidate[] {
   const out: ReminderCandidate[] = [];
   const price = formatMoney(convert(sub.defaultPrice, sub.currency), displayCurrency);
-  const skipDayBefore = opts.tomorrowSummary === true && reminderDays === 1;
+  const summaryOn = opts.tomorrowSummary === true && reminderDays === 1;
+  const coveredBySummary = (occurrence: Date) =>
+    summaryOn &&
+    new Date(occurrence.getFullYear(), occurrence.getMonth(), occurrence.getDate(), 12).getTime() <
+      (opts.tomorrowCoveredUntil ?? Infinity);
   // A shared subscription's billing-day alert also says what to collect or pay, in the currency
   // the bill is actually in. Same notification, not an extra one.
   const collection = collectionFor(sub, sub.defaultPrice, displayCurrency);
@@ -178,7 +194,7 @@ function candidatesForSubscription(
     // that transition instead.
     const inTrial = trialEndsAt !== null && occurrence.getTime() < trialEndsAt.getTime();
     if (!inTrial) {
-      if (reminderDays > 0 && !skipDayBefore) {
+      if (reminderDays > 0 && !coveredBySummary(occurrence)) {
         push(
           'before',
           atHour(addDays(occurrence, -reminderDays), REMINDER_HOUR),
@@ -240,11 +256,13 @@ export function buildReminderCandidates(
   displayCurrency: CurrencyCode,
   convert: ConvertFn,
   opts: ReminderOptions = {},
+  now: number = Date.now(),
 ): ReminderCandidate[] {
   if (reminderDays === 0) return [];
+  const withWindow: ReminderOptions = { ...opts, tomorrowCoveredUntil: tomorrowWindowEnd(now).getTime() };
   return subscriptions
     .filter((s) => !s.isCancelled)
-    .flatMap((s) => candidatesForSubscription(s, reminderDays, t, locale, displayCurrency, convert, opts));
+    .flatMap((s) => candidatesForSubscription(s, reminderDays, t, locale, displayCurrency, convert, withWindow));
 }
 
 /**
@@ -263,7 +281,7 @@ export function buildTomorrowCandidates(
   if (reminderDays === 0 || opts.tomorrowSummary !== true) return [];
   const today = new Date(now);
   const from = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, 12);
-  const to = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1 + TOMORROW_DAYS, 12);
+  const to = tomorrowWindowEnd(now);
   const active = subscriptions.filter((s) => !s.isCancelled);
   const byDay = new Map<string, { date: Date; names: string[]; total: number }>();
   for (const c of chargesBetween(active, from, to, convert, 'billed', displayCurrency)) {

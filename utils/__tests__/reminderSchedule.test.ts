@@ -298,3 +298,20 @@ describe('buildWeekAheadCandidates', () => {
     expect(parseReminderPayload(first.data)).toEqual({ kind: 'weekAhead', subscriptionId: '' });
   });
 });
+
+describe('evening-before summary and day-before reminders', () => {
+  test('the summary replaces day-before reminders only inside its 14-day window', () => {
+    const now = new Date(2026, 8, 10, 9).getTime(); // 10 Sep, charges from 15 Sep monthly
+    const sub = makeSub({ nextBillingDate: new Date(2026, 8, 15, 12).toISOString() });
+    const all = buildReminderCandidates([sub], 1, t, 'en-US', 'EUR', noConvert, { tomorrowSummary: true }, now);
+    const before = all.filter((c) => c.data.kind === 'before').map((c) => c.date.getMonth());
+    // 15 Sep is inside the window (covered by the summary); 15 Oct onwards keep their own reminder.
+    expect(before).not.toContain(8);
+    expect(before[0]).toBe(9);
+    const off = buildReminderCandidates([sub], 1, t, 'en-US', 'EUR', noConvert, { tomorrowSummary: false }, now);
+    expect(off.filter((c) => c.data.kind === 'before').map((c) => c.date.getMonth())[0]).toBe(8);
+    // With 3 days before, the summary never replaces anything.
+    const three = buildReminderCandidates([sub], 3, t, 'en-US', 'EUR', noConvert, { tomorrowSummary: true }, now);
+    expect(three.filter((c) => c.data.kind === 'before').map((c) => c.date.getMonth())[0]).toBe(8);
+  });
+});

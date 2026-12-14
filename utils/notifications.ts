@@ -240,7 +240,7 @@ async function rebuildReminders(
   await ensureAndroidChannel();
 
   const candidates = [
-    ...buildReminderCandidates(subscriptions, reminderDays, t, locale, displayCurrency, convert, opts),
+    ...buildReminderCandidates(subscriptions, reminderDays, t, locale, displayCurrency, convert, opts, now),
     ...buildMonthlyDigestCandidates(subscriptions, reminderDays, t, locale, displayCurrency, convert, now),
     ...buildWeekAheadCandidates(subscriptions, reminderDays, t, displayCurrency, convert, now),
     ...buildTomorrowCandidates(subscriptions, reminderDays, t, displayCurrency, convert, opts, now),

@@ -1,6 +1,6 @@
 import { Href, router, useLocalSearchParams } from 'expo-router';
 import { CreditCard, ExternalLink, Globe, Sparkles, Trash2, Users } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Linking,
@@ -61,6 +61,22 @@ export default function SubscriptionDetailScreen() {
   const [methodLabel, setMethodLabel] = useState(sub?.paymentMethod?.label ?? '');
   const subMethodLabel = sub?.paymentMethod?.label ?? '';
   useEffect(() => setMethodLabel(subMethodLabel), [subMethodLabel]);
+  // Going back with the keyboard still up doesn't always blur the field: save what was typed
+  // when the screen closes, too.
+  const pendingLabel = useRef<{ typed: string; saved: string; type: PaymentMethodType } | null>(null);
+  pendingLabel.current = sub
+    ? { typed: methodLabel.trim(), saved: subMethodLabel, type: sub.paymentMethod?.type ?? 'card' }
+    : null;
+  useEffect(
+    () => () => {
+      const p = pendingLabel.current;
+      if (!p || !id || p.typed === p.saved) return;
+      updateSubscription(id, { paymentMethod: p.typed ? { label: p.typed, type: p.type } : undefined });
+    },
+    // Runs on leaving the screen only; the ref carries the latest values.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   if (!sub) {
     return (
@@ -247,6 +263,9 @@ export default function SubscriptionDetailScreen() {
               </View>
             ))}
           </>
+        ) : shared ? (
+          // The fixed amounts or percentages no longer fit the bill (e.g. after a cheaper plan).
+          <Text style={[styles.cancelNoticeText, styles.splitInvalid]}>{t.shareOver}</Text>
         ) : (
           <Text style={styles.cancelNoticeText}>{t.shareNotShared}</Text>
         )}
@@ -528,6 +547,7 @@ const styles = StyleSheet.create({
   splitRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, gap: 10 },
   splitName: { flex: 1, fontSize: 15, color: theme.text },
   splitAmount: { fontSize: 15, fontWeight: '700', color: theme.text },
+  splitInvalid: { color: '#D64545' },
   inlineActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 18, marginTop: 10 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
   chip: { paddingVertical: 7, paddingHorizontal: 12, borderRadius: 9999, backgroundColor: theme.cream },

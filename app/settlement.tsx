@@ -136,7 +136,8 @@ export default function SettlementScreen() {
       )}
       {transfers.some((x) => x.items.some((i) => i.amount < 0)) && <Text style={styles.muted}>{t.settlementOffsetNote}</Text>}
 
-      {transfers.length > 0 && (
+      {/* Only what's still open is sent, so a settled amount is never asked for twice. */}
+      {open.length > 0 && (
         <View style={styles.shareRow}>
           <Pressable style={[styles.shareBtn, card]} onPress={shareText} accessibilityRole="button">
             <MessageSquareText size={16} color={theme.accent} />
@@ -150,10 +151,10 @@ export default function SettlementScreen() {
       )}
 
       {/* Rendered for the image only: off-screen, but laid out so captureRef can draw it. */}
-      {transfers.length > 0 && (
+      {open.length > 0 && (
         <View style={styles.offscreen} pointerEvents="none">
           <View ref={cardRef} collapsable={false} style={styles.capture}>
-            <SettlementCard transfers={open.length > 0 ? open : transfers} monthLabel={monthLabel} people={people} t={t} />
+            <SettlementCard transfers={open} monthLabel={monthLabel} people={people} t={t} />
           </View>
         </View>
       )}

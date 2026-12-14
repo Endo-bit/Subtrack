@@ -42,7 +42,7 @@ private struct WidgetPayload: Decodable {
   let totalLabel: String
   let monthTotal: String
   let upcoming: [UpcomingCharge]
-  // Added in 1.0.6; absent from payloads written by older builds, hence optional.
+  // Added in 1.0.5 (split/remaining); absent from payloads written by older builds, hence optional.
   var remainingTitle: String? = nil
   var remainingMonth: String? = nil
   var remainingSteps: [RemainingStep]? = nil
