@@ -86,6 +86,7 @@ export default function DashboardScreen() {
     shouldShowNotificationPrimer,
     widgetTipDismissed,
     dismissWidgetTip,
+    subMoney,
   } = useSubTrack();
   // The tour ends on picking a first subscription rather than on an empty dashboard.
   const [onboardingStep, setOnboardingStep] = useState<'slides' | 'quickStart'>('slides');
@@ -526,15 +527,17 @@ export default function DashboardScreen() {
                 {/* Apple caption style */}
                 <Text style={styles.rowMeta}>
                   {subscriptionStartedAt(s).toLocaleDateString(locale)} ·{' '}
-                  {money(dailyCost(s, convert) * viewFactor(s))}{t.perDay}
+                  {subMoney(s, (c) => dailyCost(s, c) * viewFactor(s)).own}{t.perDay}
                 </Text>
               </View>
 
               <View style={styles.rowRight}>
-                <Text style={[styles.rowCost, dark && styles.textOnDark]}>
-                  {money(viewMonthly(s))}
-                </Text>
-                <Text style={styles.rowCostSub}>/mo</Text>
+                {(({ own, approx }) => (
+                  <>
+                    <Text style={[styles.rowCost, dark && styles.textOnDark]}>{own}</Text>
+                    <Text style={styles.rowCostSub}>{approx ? `${approx}/mo` : '/mo'}</Text>
+                  </>
+                ))(subMoney(s, (c) => monthly(s, c) * viewFactor(s)))}
               </View>
 
               <Pressable

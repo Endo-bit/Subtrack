@@ -18,7 +18,15 @@ import {
   VatMode,
 } from '@/types/subscription';
 import { posthog, track } from '@/utils/analytics';
-import { convertAmount, currencyDecimals, CurrencyCode, detectDeviceCurrency, ExchangeRates, roundForCurrency } from '@/utils/currency';
+import {
+  convertAmount,
+  currencyDecimals,
+  CurrencyCode,
+  detectDeviceCurrency,
+  ExchangeRates,
+  formatMoney,
+  roundForCurrency,
+} from '@/utils/currency';
 import { exportBackupFile, exportCsvFile, pickBackupFile } from '@/utils/dataExport';
 import { DiagnosisRecord } from '@/utils/diagnosis';
 import { fetchExchangeRates, ratesAreStale } from '@/utils/exchangeRates';
@@ -27,7 +35,7 @@ import { sanitizePayday } from '@/utils/payday';
 import { announceNewHikes, currentCatalog } from '@/utils/priceHikeWatch';
 import { findPresetPlan, listPriceIn, StoredPriceList } from '@/utils/priceList';
 import { loadStoredPriceList, refreshPriceList } from '@/utils/priceListStore';
-import { cleanMembers, myShareRatio, peopleInUse } from '@/utils/split';
+import { billingCurrency, cleanMembers, myShareRatio, peopleInUse } from '@/utils/split';
 import {
   getNotificationPermissionStatus,
   NotificationPermissionStatus,
@@ -587,6 +595,21 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
     (s: Subscription) => (state.amountView === 'mine' ? myShareRatio(s, state.currency) : 1),
     [state.amountView, state.currency],
   );
+  /**
+   * A per-subscription figure as the subscription itself is billed: "¥1,590" for one entered in
+   * yen, plus "≈ €9.65" in the display currency when that differs. Totals stay in the display
+   * currency; a single subscription reads in its own. `amount` gets `convert` or nothing (native).
+   */
+  const subMoney = useCallback(
+    (s: Subscription, amount: (c?: ConvertFn) => number): { own: string; approx: string | null } => {
+      const billed = billingCurrency(s, state.currency);
+      const own = formatMoney(amount(), billed);
+      return billed === state.currency
+        ? { own, approx: null }
+        : { own, approx: `≈ ${formatMoney(amount(convert), state.currency)}` };
+    },
+    [state.currency, convert],
+  );
 
   /**
    * The subscription whose free trial has ended and whose "did you cancel or continue?" prompt
@@ -896,6 +919,7 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
     peopleUsed,
     viewMonthly,
     viewFactor,
+    subMoney,
     addTabResetNonce,
     bumpAddTabReset,
   };

@@ -11,6 +11,7 @@ import { theme } from '@/constants/theme';
 import { Subscription } from '@/types/subscription';
 
 import { CurrencyCode, formatMoney } from '@/utils/currency';
+import { billingCurrency } from '@/utils/split';
 
 import { ConvertFn, monthly, nextRelevantDate, subsOnBillingDay } from '@/utils/subscription';
 
@@ -25,7 +26,7 @@ function daysUntil(target: Date): number {
 
 export default function CalendarScreen() {
 
-  const { subscriptions, t, locale, currency, convert } = useSubTrack();
+  const { subscriptions, t, locale, currency, convert, subMoney } = useSubTrack();
 
   const money = (n: number) => formatMoney(n, currency);
 
@@ -304,7 +305,7 @@ export default function CalendarScreen() {
 
             </View>
 
-            <Text style={styles.price}>{money(monthly(s, convert))}</Text>
+            <Text style={styles.price}>{subMoney(s, (c) => monthly(s, c)).own}</Text>
 
           </View>
 
@@ -393,7 +394,8 @@ function SubRow({
 
       <Text style={[styles.rowText, dark && styles.light]}>{sub.name}</Text>
 
-      <Text style={styles.price}>{formatMoney(monthly(sub, convert), currency)}</Text>
+      {/* In the currency it's billed in, like every per-subscription amount. */}
+      <Text style={styles.price}>{formatMoney(monthly(sub), billingCurrency(sub, currency))}</Text>
 
     </View>
 

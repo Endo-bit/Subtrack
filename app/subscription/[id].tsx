@@ -51,6 +51,7 @@ export default function SubscriptionDetailScreen() {
     catalogPrice,
     exchangeRates,
     people,
+    subMoney,
   } = useSubTrack();
   const dark = useColorScheme() === 'dark';
   const kb = useKeyboardScroll();
@@ -218,13 +219,17 @@ export default function SubscriptionDetailScreen() {
             dark={dark}
           />
         )}
-        <Row label={t.dailyCostLabel} value={`${money(dailyCost(sub, convert))}${t.perDay}`} dark={dark} />
-        <Row label={t.monthlyCostLabel} value={money(monthly(sub, convert))} dark={dark} />
-        <Row label={t.yearlyCostLabel} value={money(yearly(sub, convert))} dark={dark} />
+        <Row label={t.dailyCostLabel} {...subMoney(sub, (c) => dailyCost(sub, c))} suffix={t.perDay} dark={dark} />
+        <Row label={t.monthlyCostLabel} {...subMoney(sub, (c) => monthly(sub, c))} dark={dark} />
+        <Row label={t.yearlyCostLabel} {...subMoney(sub, (c) => yearly(sub, c))} dark={dark} />
         {shared && (
-          <Row label={t.myShareMonthlyLabel} value={money(monthly(sub, convert) * myShareRatio(sub, currency))} dark={dark} />
+          <Row
+            label={t.myShareMonthlyLabel}
+            {...subMoney(sub, (c) => monthly(sub, c) * myShareRatio(sub, currency))}
+            dark={dark}
+          />
         )}
-        {paidSoFar > 0 && <Row label={t.lifetimeLabel} value={money(paidSoFar)} dark={dark} />}
+        {paidSoFar > 0 && <Row label={t.lifetimeLabel} {...subMoney(sub, (c) => lifetimeSpend(sub, c))} dark={dark} />}
         {sub.planChangedAt && (
           <Row
             label={t.planEffectiveDate}
@@ -417,16 +422,36 @@ export default function SubscriptionDetailScreen() {
   );
 }
 
-function Row({ label, value, dark }: { label: string; value: string; dark: boolean }) {
+function Row({
+  label,
+  value,
+  own,
+  approx,
+  suffix = '',
+  dark,
+}: {
+  label: string;
+  /** Plain text value, or `own` (+ `approx`) from subMoney for an amount. */
+  value?: string;
+  own?: string;
+  approx?: string | null;
+  suffix?: string;
+  dark: boolean;
+}) {
   return (
     <View style={styles.row}>
       <Text style={[styles.rowLabel, dark && styles.mutedLight]}>{label}</Text>
-      <Text style={[styles.rowValue, dark && styles.textLight]}>{value}</Text>
+      <View style={styles.rowValueBox}>
+        <Text style={[styles.rowValue, dark && styles.textLight]}>{(value ?? own ?? '') + (own ? suffix : '')}</Text>
+        {!!approx && <Text style={styles.rowApprox}>{approx + suffix}</Text>}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  rowValueBox: { alignItems: 'flex-end', flexShrink: 1 },
+  rowApprox: { fontSize: 12, color: theme.textMuted, marginTop: 2 },
   hikeBox: {
     borderRadius: 16,
     padding: 14,
