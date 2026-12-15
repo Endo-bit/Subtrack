@@ -425,4 +425,7 @@ export const cs: Strings = {
   firstAddDoneTitle: "První předplatné je přidané!",
   firstAddDoneBody: "Před každou platbou dostanete připomínku. Další přidáte tlačítkem „{add}“.",
   firstAddCta: "Přidat první předplatné",
+  shareFamilyPlanTip: "{plan} ({cycle} {price}) pokryje až {max} osob – při {n} lidech je to {each} na osobu.",
+  shareSwitchPlan: "Přejít na {plan}",
+  shareOverPlanLimit: "{plan} je nejvýše pro {max} osob.",
 };

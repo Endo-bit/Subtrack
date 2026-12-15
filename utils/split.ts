@@ -291,6 +291,29 @@ export function familySavingTip(
   return { extra: maxMembers - now, each: fromMinor(each, currency) };
 }
 
+/**
+ * A plan of the same service that fits everyone on this split — "Spotify Family covers 6, ¥430
+ * each" — when the current plan doesn't (an individual plan, or a family plan that's too small).
+ * `options` are the service's plans priced in the subscription's currency. Picks the plan with
+ * the lowest monthly cost that has room; `each` is that plan's price split evenly (floored).
+ */
+export function familyPlanSuggestion(
+  current: { name?: string; maxMembers?: number } | undefined,
+  options: { name: string; maxMembers?: number; amount: number; months: number }[],
+  people: number,
+  currency: CurrencyCode,
+): { name: string; amount: number; months: number; maxMembers: number; each: number } | null {
+  if (people < 2) return null;
+  if (current?.maxMembers && current.maxMembers >= people) return null;
+  const fits = options
+    .filter((o) => o.name !== current?.name && o.maxMembers !== undefined && o.maxMembers >= people && o.amount > 0)
+    .sort((a, b) => a.amount / a.months - b.amount / b.months);
+  const best = fits[0];
+  if (!best) return null;
+  const each = fromMinor(Math.floor(toMinor(best.amount, currency) / people), currency);
+  return { name: best.name, amount: best.amount, months: best.months, maxMembers: best.maxMembers!, each };
+}
+
 /* ── Names ───────────────────────────────────────────────────────────────── */
 
 export function personName(id: ParticipantId, people: readonly Person[], youLabel: string): string {

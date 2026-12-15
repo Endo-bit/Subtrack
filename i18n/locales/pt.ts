@@ -425,4 +425,7 @@ export const pt: Strings = {
   firstAddDoneTitle: "Sua primeira assinatura foi adicionada!",
   firstAddDoneBody: "Você recebe um lembrete antes de cada cobrança. Adicione as outras em “{add}”.",
   firstAddCta: "Adicionar minha primeira assinatura",
+  shareFamilyPlanTip: "{plan} ({cycle} {price}) cobre até {max} pessoas — dividido por {n}, fica {each} para cada um.",
+  shareSwitchPlan: "Mudar para {plan}",
+  shareOverPlanLimit: "{plan} cobre no máximo {max} pessoas.",
 };

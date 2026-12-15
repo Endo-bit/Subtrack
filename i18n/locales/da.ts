@@ -425,4 +425,7 @@ export const da: Strings = {
   firstAddDoneTitle: "Dit første abonnement er tilføjet!",
   firstAddDoneBody: "Du får en påmindelse før hver betaling. Tilføj de andre med “{add}”.",
   firstAddCta: "Tilføj dit første abonnement",
+  shareFamilyPlanTip: "{plan} ({cycle} {price}) dækker op til {max} personer – delt på {n} bliver det {each} hver.",
+  shareSwitchPlan: "Skift til {plan}",
+  shareOverPlanLimit: "{plan} dækker højst {max} personer.",
 };

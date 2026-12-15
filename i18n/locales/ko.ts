@@ -425,4 +425,7 @@ export const ko: Strings = {
   firstAddDoneTitle: "첫 구독을 등록했어요!",
   firstAddDoneBody: "결제일 전에 알림으로 알려드려요. 다른 구독은 ‘{add}’에서 등록하세요.",
   firstAddCta: "첫 구독 등록하기",
+  shareFamilyPlanTip: "{plan}({cycle} {price})은 최대 {max}명까지 쓸 수 있어요. {n}명이 나누면 1인당 {each}예요.",
+  shareSwitchPlan: "{plan}(으)로 변경",
+  shareOverPlanLimit: "{plan}은 최대 {max}명까지예요.",
 };

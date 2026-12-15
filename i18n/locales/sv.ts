@@ -425,4 +425,7 @@ export const sv: Strings = {
   firstAddDoneTitle: "Din första prenumeration är tillagd!",
   firstAddDoneBody: "Du får en påminnelse före varje dragning. Lägg till de andra med ”{add}”.",
   firstAddCta: "Lägg till din första prenumeration",
+  shareFamilyPlanTip: "{plan} ({cycle} {price}) räcker för upp till {max} personer – delat på {n} blir det {each} var.",
+  shareSwitchPlan: "Byt till {plan}",
+  shareOverPlanLimit: "{plan} gäller för högst {max} personer.",
 };

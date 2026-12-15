@@ -425,4 +425,7 @@ export const it: Strings = {
   firstAddDoneTitle: "Il tuo primo abbonamento è dentro!",
   firstAddDoneBody: "Riceverai un promemoria prima di ogni addebito. Aggiungi gli altri con «{add}».",
   firstAddCta: "Aggiungi il primo abbonamento",
+  shareFamilyPlanTip: "{plan} ({cycle} {price}) copre fino a {max} persone: in {n}, fa {each} a testa.",
+  shareSwitchPlan: "Passa a {plan}",
+  shareOverPlanLimit: "{plan} copre al massimo {max} persone.",
 };

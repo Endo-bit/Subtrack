@@ -425,4 +425,7 @@ export const tr: Strings = {
   firstAddDoneTitle: "İlk aboneliğin eklendi!",
   firstAddDoneBody: "Her ödemeden önce hatırlatma alacaksın. Diğerlerini “{add}” ile ekle.",
   firstAddCta: "İlk aboneliğini ekle",
+  shareFamilyPlanTip: "{plan} ({cycle} {price}) en fazla {max} kişiyi kapsar — {n} kişiye bölünce kişi başı {each}.",
+  shareSwitchPlan: "{plan} planına geç",
+  shareOverPlanLimit: "{plan} en fazla {max} kişiyi kapsar.",
 };

@@ -1,6 +1,7 @@
 import { ME, Subscription, SubscriptionShare } from '../../types/subscription';
 import {
   collectionFor,
+  familyPlanSuggestion,
   familySavingTip,
   myShareRatio,
   settlementForMonth,
@@ -334,5 +335,33 @@ describe('familySavingTip', () => {
   });
   test('cents are floored to a payable amount', () => {
     expect(familySavingTip(makeSub({ defaultPrice: 17.99, currency: 'EUR' }), 6, 'JPY')).toEqual({ extra: 5, each: 2.99 });
+  });
+});
+
+describe('familyPlanSuggestion', () => {
+  const plans = [
+    { name: 'Individual', amount: 1080, months: 1 },
+    { name: 'Duo', maxMembers: 2, amount: 1480, months: 1 },
+    { name: 'Family', maxMembers: 6, amount: 1780, months: 1 },
+  ];
+  test('individual plan split three ways: the family plan, split evenly', () => {
+    expect(familyPlanSuggestion({ name: 'Individual' }, plans, 3, 'JPY')).toEqual({
+      name: 'Family',
+      amount: 1780,
+      months: 1,
+      maxMembers: 6,
+      each: 593,
+    });
+  });
+  test('two people: the cheaper plan that fits (Duo)', () => {
+    expect(familyPlanSuggestion({ name: 'Individual' }, plans, 2, 'JPY')?.name).toBe('Duo');
+  });
+  test('already on a plan that fits, alone, or nothing big enough: no suggestion', () => {
+    expect(familyPlanSuggestion({ name: 'Family', maxMembers: 6 }, plans, 4, 'JPY')).toBeNull();
+    expect(familyPlanSuggestion({ name: 'Individual' }, plans, 1, 'JPY')).toBeNull();
+    expect(familyPlanSuggestion({ name: 'Individual' }, plans, 7, 'JPY')).toBeNull();
+  });
+  test('a family plan that is too small points to a bigger one', () => {
+    expect(familyPlanSuggestion({ name: 'Duo', maxMembers: 2 }, plans, 3, 'JPY')?.name).toBe('Family');
   });
 });

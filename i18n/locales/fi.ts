@@ -425,4 +425,7 @@ export const fi: Strings = {
   firstAddDoneTitle: "Ensimmäinen tilauksesi on lisätty!",
   firstAddDoneBody: "Saat muistutuksen ennen jokaista veloitusta. Lisää muut kohdasta ”{add}”.",
   firstAddCta: "Lisää ensimmäinen tilaus",
+  shareFamilyPlanTip: "{plan} ({cycle} {price}) kattaa enintään {max} henkeä – {n} hengen kesken se on {each} / hlö.",
+  shareSwitchPlan: "Vaihda: {plan}",
+  shareOverPlanLimit: "{plan} kattaa enintään {max} henkeä.",
 };

@@ -17,7 +17,7 @@ import { useKeyboardScroll } from '@/hooks/useKeyboardScroll';
 import { theme } from '@/constants/theme';
 import { track } from '@/utils/analytics';
 import { BillingCycle, Category, PresetService, ServicePlan, Subscription } from '@/types/subscription';
-import { CURRENCIES, currencySymbol, formatMoney } from '@/utils/currency';
+import { convertAmount, CURRENCIES, CurrencyCode, currencySymbol, formatMoney, roundForCurrency } from '@/utils/currency';
 import { listPriceIn } from '@/utils/priceList';
 import { pickCustomIcon } from '@/utils/iconPicker';
 import { computeNextBillingFromStart, dailyCost, monthly } from '@/utils/subscription';
@@ -56,6 +56,7 @@ export default function ServiceAddScreen() {
     presetServices,
     convert,
     catalogPrice,
+    exchangeRates,
   } = useSubTrack();
   const dark = useColorScheme() === 'dark';
   const kb = useKeyboardScroll();
@@ -116,8 +117,27 @@ export default function ServiceAddScreen() {
   const pickPlan = (plan: ServicePlan) => {
     setSelectedPlanId(plan.id);
     setCustomMode(false);
-    setPrice(String(catalogPrice(plan.price, plan.prices).amount));
+    setPrice(String(catalogPrice(plan.price, plan.prices, subCurrency).amount));
     setCycle(plan.billingCycle ?? service.billingCycle);
+  };
+
+  /**
+   * Switching the currency re-prices what's in the field instead of relabelling it: €8 becomes
+   * about ¥1,300, not ¥8. A catalogue plan takes its published price in that currency when
+   * there is one; anything else is converted at the latest rate.
+   */
+  const pickCurrency = (code: CurrencyCode) => {
+    if (code === subCurrency) return;
+    if (selectedPlan && !customMode) {
+      const p = catalogPrice(selectedPlan.price, selectedPlan.prices, code);
+      if (p.currency === code) setPrice(String(p.amount));
+    } else {
+      const n = Number(price.replace(',', '.'));
+      if (n > 0 && exchangeRates?.[subCurrency] && exchangeRates?.[code]) {
+        setPrice(String(roundForCurrency(convertAmount(n, subCurrency, code, exchangeRates), code)));
+      }
+    }
+    setSubCurrency(code);
   };
 
   const cycleMonths = (c: BillingCycle) => (c === 'annual' ? 12 : c === 'quarterly' ? 3 : 1);
@@ -316,7 +336,7 @@ export default function ServiceAddScreen() {
                 </View>
                 <Text style={styles.planPrice}>
                   {(({ amount, currency: c, exact }) => `${exact ? '' : '≈'}${formatMoney(amount, c)}`)(
-                    catalogPrice(plan.price, plan.prices),
+                    catalogPrice(plan.price, plan.prices, subCurrency),
                   )}
                 </Text>
               </Pressable>
@@ -360,7 +380,7 @@ export default function ServiceAddScreen() {
           {CURRENCIES.map((c) => (
             <Pressable
               key={c.code}
-              onPress={() => setSubCurrency(c.code)}
+              onPress={() => pickCurrency(c.code)}
               style={[styles.chip, subCurrency === c.code && styles.chipActive]}
             >
               <Text style={[styles.chipText, subCurrency === c.code && styles.chipTextActive]}>

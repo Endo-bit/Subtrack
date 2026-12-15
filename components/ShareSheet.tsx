@@ -1,14 +1,17 @@
-import { Check, Lightbulb, X } from 'lucide-react-native';
+import { AlertTriangle, Check, Lightbulb, X } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useColorScheme, View } from 'react-native';
 import { theme, type as t_ } from '@/constants/theme';
 import { track } from '@/utils/analytics';
 import { useSubTrack } from '@/context/SubTrackContext';
 import { useKeyboardScroll } from '@/hooks/useKeyboardScroll';
-import { ME, ParticipantId, SplitMethod, Subscription, SubscriptionShare } from '@/types/subscription';
+import { BillingCycle, ME, ParticipantId, SplitMethod, Subscription, SubscriptionShare } from '@/types/subscription';
 import { currencySymbol, formatMoney } from '@/utils/currency';
 import { findPresetPlan } from '@/utils/priceList';
-import { billingCurrency, familySavingTip, personName, splitAmount } from '@/utils/split';
+import { billingCurrency, familyPlanSuggestion, familySavingTip, personName, splitAmount } from '@/utils/split';
+import { computeNextBillingFromStart, subscriptionStartedAt } from '@/utils/subscription';
+
+const cycleMonths = (c: BillingCycle) => (c === 'annual' ? 12 : c === 'quarterly' ? 3 : 1);
 
 type Draft = { members: { id: string; value: string }[]; method: SplitMethod; payer: ParticipantId };
 
@@ -23,7 +26,7 @@ const parseNum = (s: string) => {
  * screen, notification and settlement message will use.
  */
 export function ShareSheet({ sub, visible, onClose }: { sub: Subscription; visible: boolean; onClose: () => void }) {
-  const { t, currency, people, addPerson, setShare, presetServices } = useSubTrack();
+  const { t, currency, people, addPerson, setShare, presetServices, catalogPrice, updateSubscription } = useSubTrack();
   const dark = useColorScheme() === 'dark';
   const kb = useKeyboardScroll();
   const [draft, setDraft] = useState<Draft>({ members: [], method: 'equal', payer: ME });
@@ -50,8 +53,40 @@ export function ShareSheet({ sub, visible, onClose }: { sub: Subscription; visib
     [draft],
   );
   const result = useMemo(() => splitAmount(sub.defaultPrice, billedIn, share), [sub.defaultPrice, billedIn, share]);
-  const maxMembers = findPresetPlan(sub, presetServices)?.plan.maxMembers;
+  const found = findPresetPlan(sub, presetServices);
+  const maxMembers = found?.plan.maxMembers;
   const tip = familySavingTip({ ...sub, share }, maxMembers, currency);
+
+  // Family plans: everyone on this split fits a bigger plan of the same service, or the current
+  // plan is too small for them. Plans are priced in the currency this subscription is billed in.
+  const preset = found?.preset ?? presetServices.find((p) => p.id === sub.id.replace(/-\d+$/, ''));
+  const headcount = 1 + draft.members.length;
+  const planOptions = (preset?.plans ?? []).flatMap((plan) => {
+    const priced = catalogPrice(plan.price, plan.prices, billedIn);
+    if (priced.currency !== billedIn) return [];
+    const cycle = plan.billingCycle ?? preset!.billingCycle;
+    return [{ plan, cycle, exact: priced.exact, name: plan.name, maxMembers: plan.maxMembers, amount: priced.amount, months: cycleMonths(cycle) }];
+  });
+  const suggestion = familyPlanSuggestion(found?.plan ?? { name: sub.planName }, planOptions, headcount, billedIn);
+  const suggested = suggestion && planOptions.find((o) => o.name === suggestion.name);
+  const overLimit = !!maxMembers && headcount > maxMembers;
+  const cycleLabel = (c: BillingCycle) => (c === 'annual' ? t.cycleAnnual : c === 'quarterly' ? t.cycleQuarterly : t.cycleMonthly);
+
+  /** Moves the subscription onto the suggested plan; the split preview follows the new price. */
+  const switchPlan = () => {
+    if (!suggested) return;
+    updateSubscription(sub.id, {
+      defaultPrice: suggested.amount,
+      billingCycle: suggested.cycle,
+      planName: suggested.name,
+      customPrice: false,
+      listPrice: suggested.exact ? { currency: billedIn, amount: suggested.amount } : undefined,
+      priceFromFx: false,
+      planChangedAt: new Date().toISOString(),
+      nextBillingDate: computeNextBillingFromStart(subscriptionStartedAt(sub), suggested.cycle).toISOString(),
+    });
+    track.planChanged({ name: sub.name, plan: suggested.name, price: suggested.amount });
+  };
 
   const toggleMember = (id: string) =>
     setDraft((d) => {
@@ -196,7 +231,36 @@ export function ShareSheet({ sub, visible, onClose }: { sub: Subscription; visib
               </>
             )}
 
-            {tip && (
+            {overLimit && (
+              <View style={[styles.tip, card]}>
+                <AlertTriangle size={16} color={theme.accent} />
+                <Text style={[styles.tipText, text]}>
+                  {t.shareOverPlanLimit.replace('{plan}', sub.planName ? `${sub.name} ${sub.planName}` : sub.name).replace('{max}', String(maxMembers))}
+                </Text>
+              </View>
+            )}
+
+            {suggestion && suggested && (
+              <View style={[styles.tip, styles.tipColumn, card]}>
+                <View style={styles.tipRow}>
+                  <Lightbulb size={16} color={theme.accent} />
+                  <Text style={[styles.tipText, text]}>
+                    {t.shareFamilyPlanTip
+                      .replace('{plan}', `${sub.name} ${suggestion.name}`)
+                      .replace('{cycle}', cycleLabel(suggested.cycle))
+                      .replace('{price}', `${suggested.exact ? '' : '≈'}${money(suggestion.amount)}`)
+                      .replace('{max}', String(suggestion.maxMembers))
+                      .replace('{n}', String(headcount))
+                      .replace('{each}', money(suggestion.each))}
+                  </Text>
+                </View>
+                <Pressable onPress={switchPlan} accessibilityRole="button" style={styles.tipAction}>
+                  <Text style={styles.tipActionText}>{t.shareSwitchPlan.replace('{plan}', suggestion.name)} →</Text>
+                </Pressable>
+              </View>
+            )}
+
+            {tip && !suggestion && (
               <View style={[styles.tip, card]}>
                 <Lightbulb size={16} color={theme.accent} />
                 <Text style={[styles.tipText, text]}>
@@ -260,6 +324,10 @@ const styles = StyleSheet.create({
   error: { color: '#D64545', fontWeight: '600' },
   tip: { flexDirection: 'row', gap: 8, alignItems: 'center', borderRadius: 14, padding: 12 },
   tipText: { flex: 1, fontSize: 13, color: theme.text },
+  tipColumn: { flexDirection: 'column', alignItems: 'stretch' },
+  tipRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  tipAction: { alignSelf: 'flex-end', paddingVertical: 4 },
+  tipActionText: { color: theme.accent, fontWeight: '700', fontSize: 13 },
   primary: { backgroundColor: theme.accent, borderRadius: 16, paddingVertical: 15, alignItems: 'center', marginTop: 8 },
   primaryText: { color: '#FFF', fontWeight: '700', fontSize: 16 },
   ghost: { alignItems: 'center', paddingVertical: 10 },

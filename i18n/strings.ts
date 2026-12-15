@@ -441,6 +441,9 @@ export type Strings = {
   firstAddDoneTitle: string;
   firstAddDoneBody: string;
   firstAddCta: string;
+  shareFamilyPlanTip: string;
+  shareSwitchPlan: string;
+  shareOverPlanLimit: string;
 };
 
 export const strings: Record<Language, Strings> = {
@@ -873,6 +876,9 @@ export const strings: Record<Language, Strings> = {
     firstAddDoneTitle: "Dein erstes Abo ist drin!",
     firstAddDoneBody: "Vor jeder Abbuchung bekommst du eine Erinnerung. Weitere Abos fügst du mit „{add}“ hinzu.",
     firstAddCta: "Erstes Abo hinzufügen",
+    shareFamilyPlanTip: "{plan} ({cycle} {price}) gilt für bis zu {max} Personen – durch {n} geteilt sind das {each} pro Person.",
+    shareSwitchPlan: "Zu {plan} wechseln",
+    shareOverPlanLimit: "{plan} gilt für höchstens {max} Personen.",
   },
   fr: {
     overview: 'Accueil',
@@ -1303,6 +1309,9 @@ export const strings: Record<Language, Strings> = {
     firstAddDoneTitle: "Votre premier abonnement est ajouté !",
     firstAddDoneBody: "Vous recevrez un rappel avant chaque prélèvement. Ajoutez les autres avec « {add} ».",
     firstAddCta: "Ajouter mon premier abonnement",
+    shareFamilyPlanTip: "{plan} ({cycle} {price}) couvre jusqu'à {max} personnes : à {n}, cela fait {each} chacun.",
+    shareSwitchPlan: "Passer à {plan}",
+    shareOverPlanLimit: "{plan} est limité à {max} personnes.",
   },
   en: {
     overview: 'Overview',
@@ -1733,6 +1742,9 @@ export const strings: Record<Language, Strings> = {
     firstAddDoneTitle: "Your first subscription is in!",
     firstAddDoneBody: "You'll get a reminder before each charge. Add the others with “{add}”.",
     firstAddCta: "Add your first subscription",
+    shareFamilyPlanTip: "{plan} ({cycle} {price}) covers up to {max} people — split {n} ways, that's {each} each.",
+    shareSwitchPlan: "Switch to {plan}",
+    shareOverPlanLimit: "{plan} covers up to {max} people.",
   },
   es: {
     overview: 'Resumen',
@@ -2164,6 +2176,9 @@ export const strings: Record<Language, Strings> = {
     firstAddDoneTitle: "¡Tu primera suscripción está lista!",
     firstAddDoneBody: "Recibirás un aviso antes de cada cobro. Añade las demás con «{add}».",
     firstAddCta: "Añadir mi primera suscripción",
+    shareFamilyPlanTip: "{plan} ({cycle} {price}) cubre hasta {max} personas: entre {n}, son {each} cada uno.",
+    shareSwitchPlan: "Cambiar a {plan}",
+    shareOverPlanLimit: "{plan} admite hasta {max} personas.",
   },
   it,
   pt,

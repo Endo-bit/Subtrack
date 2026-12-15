@@ -425,4 +425,7 @@ export const nb: Strings = {
   firstAddDoneTitle: "Det første abonnementet ditt er lagt til!",
   firstAddDoneBody: "Du får en påminnelse før hvert trekk. Legg til de andre med «{add}».",
   firstAddCta: "Legg til ditt første abonnement",
+  shareFamilyPlanTip: "{plan} ({cycle} {price}) dekker opptil {max} personer – delt på {n} blir det {each} hver.",
+  shareSwitchPlan: "Bytt til {plan}",
+  shareOverPlanLimit: "{plan} dekker maks {max} personer.",
 };

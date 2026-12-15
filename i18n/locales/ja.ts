@@ -425,4 +425,7 @@ export const ja: Strings = {
   firstAddDoneTitle: "1件目を登録しました！",
   firstAddDoneBody: "請求日の前に通知でお知らせします。ほかのサブスクも「{add}」から登録できます。",
   firstAddCta: "最初の1件を登録する",
+  shareFamilyPlanTip: "{plan}（{cycle} {price}）なら{max}人まで使えます。{n}人で分けると1人{each}です。",
+  shareSwitchPlan: "{plan}に変更",
+  shareOverPlanLimit: "{plan}は{max}人までです。",
 };

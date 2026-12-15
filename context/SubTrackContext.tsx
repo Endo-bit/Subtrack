@@ -797,19 +797,19 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
    * better to show a true "EUR 19.99" than a false "JPY 19.99".
    */
   const catalogPrice = useCallback(
-    (eurAmount: number, localPrices?: LocalPrices): CatalogPrice => {
+    (eurAmount: number, localPrices?: LocalPrices, target: CurrencyCode = state.currency): CatalogPrice => {
       // What the vendor actually charges in that market beats anything an exchange rate can
       // produce: Netflix Standard is EUR 13.99 / USD 19.99 / JPY 1590, and no rate maps between
       // them. Only fall back to converting when that market's price isn't known.
-      const local = localPrices?.[state.currency];
-      if (local !== undefined) return { amount: local, currency: state.currency, exact: true };
+      const local = localPrices?.[target];
+      if (local !== undefined) return { amount: local, currency: target, exact: true };
 
-      const rate = state.exchangeRates?.[state.currency];
-      if (state.currency === 'EUR' || !rate) return { amount: eurAmount, currency: 'EUR', exact: true };
-      const converted = convertAmount(eurAmount, 'EUR', state.currency, state.exchangeRates);
+      const rate = state.exchangeRates?.[target];
+      if (target === 'EUR' || !rate) return { amount: eurAmount, currency: 'EUR', exact: true };
+      const converted = convertAmount(eurAmount, 'EUR', target, state.exchangeRates);
       // Currencies without minor units read as noise at two decimals.
-      const rounded = roundForCurrency(converted, state.currency);
-      return { amount: rounded, currency: state.currency, exact: false };
+      const rounded = roundForCurrency(converted, target);
+      return { amount: rounded, currency: target, exact: false };
     },
     [state.currency, state.exchangeRates],
   );

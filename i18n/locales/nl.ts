@@ -425,4 +425,7 @@ export const nl: Strings = {
   firstAddDoneTitle: "Je eerste abonnement staat erin!",
   firstAddDoneBody: "Je krijgt een herinnering vóór elke afschrijving. Voeg de rest toe met ‘{add}’.",
   firstAddCta: "Eerste abonnement toevoegen",
+  shareFamilyPlanTip: "{plan} ({cycle} {price}) geldt voor maximaal {max} personen — gedeeld door {n} is dat {each} per persoon.",
+  shareSwitchPlan: "Overstappen naar {plan}",
+  shareOverPlanLimit: "{plan} geldt voor maximaal {max} personen.",
 };

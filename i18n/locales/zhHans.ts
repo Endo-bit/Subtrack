@@ -425,4 +425,7 @@ export const zhHans: Strings = {
   firstAddDoneTitle: "第一个订阅已添加！",
   firstAddDoneBody: "每次扣款前都会提醒你。其他订阅可通过“{add}”添加。",
   firstAddCta: "添加第一个订阅",
+  shareFamilyPlanTip: "{plan}（{cycle} {price}）最多可供 {max} 人使用，{n} 人分摊每人 {each}。",
+  shareSwitchPlan: "改为 {plan}",
+  shareOverPlanLimit: "{plan} 最多 {max} 人。",
 };

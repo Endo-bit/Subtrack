@@ -425,4 +425,7 @@ export const uk: Strings = {
   firstAddDoneTitle: "Першу підписку додано!",
   firstAddDoneBody: "Перед кожним списанням прийде нагадування. Інші додавайте кнопкою «{add}».",
   firstAddCta: "Додати першу підписку",
+  shareFamilyPlanTip: "{plan} ({cycle} {price}) — до {max} осіб: на {n} осіб виходить по {each}.",
+  shareSwitchPlan: "Перейти на {plan}",
+  shareOverPlanLimit: "{plan} — щонайбільше {max} осіб.",
 };

@@ -425,4 +425,7 @@ export const ru: Strings = {
   firstAddDoneTitle: "Первая подписка добавлена!",
   firstAddDoneBody: "Перед каждым списанием придёт напоминание. Остальные добавляйте кнопкой «{add}».",
   firstAddCta: "Добавить первую подписку",
+  shareFamilyPlanTip: "{plan} ({cycle} {price}) — до {max} человек: на {n} человек выходит по {each}.",
+  shareSwitchPlan: "Перейти на {plan}",
+  shareOverPlanLimit: "{plan} — не более {max} человек.",
 };
