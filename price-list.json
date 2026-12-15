@@ -1,0 +1,418 @@
+{
+  "schema": 1,
+  "updatedAt": "2026-12-15",
+  "plans": {
+    "netflix-standard": {
+      "EUR": 13.99,
+      "USD": 19.99,
+      "JPY": 1590
+    },
+    "netflix-premium": {
+      "EUR": 17.99,
+      "USD": 26.99,
+      "JPY": 2290
+    },
+    "spotify-individual": {
+      "EUR": 10.99,
+      "JPY": 1080
+    },
+    "spotify-duo": {
+      "EUR": 14.99
+    },
+    "spotify-family": {
+      "EUR": 17.99,
+      "USD": 19.99
+    },
+    "amazon-prime-prime": {
+      "EUR": 8.99,
+      "JPY": 600
+    },
+    "amazon-prime-prime-video": {
+      "EUR": 4.99
+    },
+    "disney-standard": {
+      "EUR": 8.99,
+      "USD": 11.99,
+      "JPY": 1250
+    },
+    "disney-premium": {
+      "EUR": 11.99,
+      "USD": 18.99,
+      "JPY": 1670
+    },
+    "apple-tv-default": {
+      "EUR": 9.99
+    },
+    "apple-music-default": {
+      "EUR": 10.99
+    },
+    "youtube-premium-default": {
+      "EUR": 12.99
+    },
+    "icloud-50gb": {
+      "EUR": 0.99
+    },
+    "icloud-200gb": {
+      "EUR": 2.99
+    },
+    "icloud-2tb": {
+      "EUR": 9.99
+    },
+    "chatgpt-go": {
+      "EUR": 8,
+      "USD": 8
+    },
+    "chatgpt-plus": {
+      "EUR": 20,
+      "USD": 20
+    },
+    "chatgpt-pro": {
+      "EUR": 200,
+      "USD": 200
+    },
+    "chatgpt-business": {
+      "EUR": 25,
+      "USD": 25
+    },
+    "chatgpt-business-yr": {
+      "EUR": 240,
+      "USD": 240
+    },
+    "gemini-default": {
+      "EUR": 21.99
+    },
+    "claude-pro": {
+      "EUR": 20,
+      "USD": 20
+    },
+    "claude-pro-yr": {
+      "EUR": 200,
+      "USD": 200
+    },
+    "claude-max5": {
+      "EUR": 100,
+      "USD": 100
+    },
+    "claude-max20": {
+      "EUR": 200,
+      "USD": 200
+    },
+    "claude-team": {
+      "EUR": 25,
+      "USD": 25
+    },
+    "claude-team-yr": {
+      "EUR": 240,
+      "USD": 240
+    },
+    "wow-default": {
+      "EUR": 44.99
+    },
+    "sky-ticket-default": {
+      "EUR": 12.5
+    },
+    "dazn-de-default": {
+      "EUR": 29.99
+    },
+    "joyn-default": {
+      "EUR": 6.99
+    },
+    "rtl-plus-default": {
+      "EUR": 6.99
+    },
+    "magentatv-default": {
+      "EUR": 10
+    },
+    "telekom-magenta-default": {
+      "EUR": 39.95
+    },
+    "vodafone-de-default": {
+      "EUR": 29.99
+    },
+    "o2-de-default": {
+      "EUR": 19.99
+    },
+    "1und1-default": {
+      "EUR": 9.99
+    },
+    "audible-de-default": {
+      "EUR": 9.95
+    },
+    "deezer-default": {
+      "EUR": 11.99
+    },
+    "tidal-default": {
+      "EUR": 10.99
+    },
+    "soundcloud-default": {
+      "EUR": 5.99
+    },
+    "bildplus-default": {
+      "EUR": 9.99
+    },
+    "faz-plus-default": {
+      "EUR": 19.99
+    },
+    "sz-plus-default": {
+      "EUR": 14.99
+    },
+    "canal-plus-default": {
+      "EUR": 19.95
+    },
+    "canal-sport-default": {
+      "EUR": 24.99
+    },
+    "france-tv-default": {
+      "EUR": 5.99
+    },
+    "salto-default": {
+      "EUR": 6.99
+    },
+    "ocs-default": {
+      "EUR": 11.99
+    },
+    "paramount-fr-default": {
+      "EUR": 7.99
+    },
+    "le-monde-default": {
+      "EUR": 9.99
+    },
+    "le-figaro-default": {
+      "EUR": 9.9
+    },
+    "mediapart-default": {
+      "EUR": 11
+    },
+    "lequipe-default": {
+      "EUR": 9.99
+    },
+    "free-mobile-default": {
+      "EUR": 19.99
+    },
+    "orange-fr-default": {
+      "EUR": 29.99
+    },
+    "sfr-default": {
+      "EUR": 24.99
+    },
+    "bouygues-default": {
+      "EUR": 19.99
+    },
+    "arte-default": {
+      "EUR": 0
+    },
+    "zdf-default": {
+      "EUR": 0
+    },
+    "ard-default": {
+      "EUR": 0
+    },
+    "crunchyroll-default": {
+      "EUR": 6.99
+    },
+    "hbo-max-default": {
+      "EUR": 9.99
+    },
+    "apple-one-individual": {
+      "EUR": 16.95
+    },
+    "apple-one-family": {
+      "EUR": 22.95
+    },
+    "ps-plus-default": {
+      "EUR": 8.99
+    },
+    "xbox-gp-core": {
+      "EUR": 6.99
+    },
+    "xbox-gp-pc": {
+      "EUR": 9.99
+    },
+    "xbox-gp-ultimate": {
+      "EUR": 12.99
+    },
+    "nintendo-online-default": {
+      "EUR": 3.99
+    },
+    "ea-play-default": {
+      "EUR": 3.99
+    },
+    "ubisoft-plus-default": {
+      "EUR": 14.99
+    },
+    "mcfit-default": {
+      "EUR": 24.9
+    },
+    "fitx-default": {
+      "EUR": 19.99
+    },
+    "urban-sports-default": {
+      "EUR": 49
+    },
+    "basic-fit-default": {
+      "EUR": 24.99
+    },
+    "les-mills-default": {
+      "EUR": 12.99
+    },
+    "google-one-default": {
+      "EUR": 2.99
+    },
+    "onedrive-default": {
+      "EUR": 2
+    },
+    "mega-default": {
+      "EUR": 4.99
+    },
+    "proton-mail-default": {
+      "EUR": 3.99
+    },
+    "proton-vpn-default": {
+      "EUR": 9.99
+    },
+    "expressvpn-default": {
+      "EUR": 12.95
+    },
+    "surfshark-default": {
+      "EUR": 12.99
+    },
+    "nordvpn-standard": {
+      "EUR": 12.99
+    },
+    "nordvpn-plus": {
+      "EUR": 13.99
+    },
+    "notion-default": {
+      "EUR": 10
+    },
+    "github-copilot-free": {
+      "EUR": 0,
+      "USD": 0
+    },
+    "github-copilot-pro": {
+      "EUR": 10,
+      "USD": 10
+    },
+    "github-copilot-pro-plus": {
+      "EUR": 39,
+      "USD": 39
+    },
+    "adobe-cc-default": {
+      "EUR": 62.47
+    },
+    "ms365-personal": {
+      "EUR": 10
+    },
+    "ms365-family": {
+      "EUR": 13
+    },
+    "dropbox-default": {
+      "EUR": 11.99
+    },
+    "canva-default": {
+      "EUR": 11.99
+    },
+    "slack-default": {
+      "EUR": 8.75
+    },
+    "zoom-default": {
+      "EUR": 13.99
+    },
+    "discord-default": {
+      "EUR": 9.99
+    },
+    "strava-default": {
+      "EUR": 7.99
+    },
+    "linkedin-default": {
+      "EUR": 29.99
+    },
+    "midjourney-default": {
+      "EUR": 10
+    },
+    "perplexity-default": {
+      "EUR": 20
+    },
+    "babbel-default": {
+      "EUR": 9.99
+    },
+    "duolingo-super-yr": {
+      "EUR": 122.99
+    },
+    "duolingo-family-yr": {
+      "EUR": 122.99
+    },
+    "duolingo-max": {
+      "EUR": 14.99
+    },
+    "duolingo-max-yr": {
+      "EUR": 179.99
+    },
+    "headspace-default": {
+      "EUR": 12.99
+    },
+    "calm-default": {
+      "EUR": 14.99
+    },
+    "figma-professional": {
+      "EUR": 15,
+      "USD": 15
+    },
+    "figma-professional-yr": {
+      "EUR": 144,
+      "USD": 144
+    },
+    "figma-organization": {
+      "EUR": 45,
+      "USD": 45
+    },
+    "evernote-default": {
+      "EUR": 10.99
+    },
+    "todoist-default": {
+      "EUR": 5
+    },
+    "1password-default": {
+      "EUR": 2.99
+    },
+    "bitwarden-default": {
+      "EUR": 0.83
+    },
+    "lieferando-default": {
+      "EUR": 5.99
+    },
+    "hellofresh-default": {
+      "EUR": 49.99
+    },
+    "db-bahncard-default": {
+      "EUR": 5.9
+    },
+    "sncf-max-default": {
+      "EUR": 79
+    },
+    "vercel-hobby": {
+      "EUR": 0,
+      "USD": 0
+    },
+    "vercel-pro": {
+      "EUR": 20,
+      "USD": 20
+    },
+    "apple-developer-program": {
+      "EUR": 99,
+      "USD": 99
+    },
+    "apple-developer-enterprise": {
+      "EUR": 299,
+      "USD": 299
+    },
+    "jetbrains-all-products": {
+      "EUR": 29.9,
+      "USD": 29.9
+    },
+    "jetbrains-all-products-yr": {
+      "EUR": 249,
+      "USD": 249
+    }
+  }
+}
