@@ -17,6 +17,7 @@ import { ServiceLogo } from '@/components/ServiceLogo';
 import { ShareSheet } from '@/components/ShareSheet';
 import { methodTypeLabel } from '@/components/UpcomingCard';
 import { useSubTrack } from '@/context/SubTrackContext';
+import { useKeyboardScroll } from '@/hooks/useKeyboardScroll';
 import { AlternativeKind, ALTERNATIVES } from '@/data/alternatives';
 import { theme } from '@/constants/theme';
 import { track } from '@/utils/analytics';
@@ -52,6 +53,7 @@ export default function SubscriptionDetailScreen() {
     people,
   } = useSubTrack();
   const dark = useColorScheme() === 'dark';
+  const kb = useKeyboardScroll();
   const sub = subscriptions.find((s) => s.id === id);
 
   const [editingPlan, setEditingPlan] = useState(false);
@@ -190,7 +192,7 @@ export default function SubscriptionDetailScreen() {
   };
 
   return (
-    <ScrollView style={[styles.screen, dark && styles.dark]} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.screen, dark && styles.dark]} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" ref={kb.ref} automaticallyAdjustKeyboardInsets keyboardDismissMode="interactive">
       <Pressable
         onPress={() => router.back()}
         style={styles.back}
@@ -286,7 +288,7 @@ export default function SubscriptionDetailScreen() {
           <CreditCard size={16} color={theme.accent} />
           <Text style={[styles.sectionTitle, dark && styles.textLight]}>{t.paymentMethodTitle}</Text>
         </View>
-        <TextInput
+        <TextInput onFocus={kb.onInputFocus}
           value={methodLabel}
           onChangeText={setMethodLabel}
           onEndEditing={saveMethodLabel}
@@ -385,7 +387,7 @@ export default function SubscriptionDetailScreen() {
             );
           })}
           <Text style={[styles.label, dark && styles.textLight]}>{t.customPrice}</Text>
-          <TextInput
+          <TextInput onFocus={kb.onInputFocus}
             value={customPrice}
             onChangeText={setCustomPrice}
             keyboardType="decimal-pad"

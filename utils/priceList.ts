@@ -10,15 +10,15 @@ import { CURRENCIES, CurrencyCode } from '@/utils/currency';
  * the bundled prices offline or when the file is missing or malformed. Nothing about the user is
  * sent: it's a plain GET of a public file.
  *
- * Not used for now: price updates ship with app releases via App Store Connect (docs/PRICE_LIST.md).
+ * Publishing a new list is editing one JSON file on GitHub — see docs/PRICE_LIST.md.
  */
 
 /**
- * Where a published list would live. Empty = disabled: no request is made and the bundled prices
- * in data/servicePlans.ts are the only prices, exactly as before. Updates ship in releases, not
- * a JSON (decided 2026-12-14; see docs/PRICE_LIST.md). Keep this empty.
+ * The published list: `price-list.json` on the `price-list` branch of the app's public GitHub
+ * repository, served as a static file. Editing that file changes prices in every installed app
+ * within about 12 hours, with no App Store release. Empty would disable the remote list.
  */
-export const PRICE_LIST_URL: string = '';
+export const PRICE_LIST_URL: string = 'https://raw.githubusercontent.com/Endo-bit/Subtrack/price-list/price-list.json';
 
 /** The date the prices bundled in data/servicePlans.ts were last checked. */
 export const BUNDLED_PRICE_LIST_DATE = '2026-12-14';
@@ -121,6 +121,8 @@ export async function fetchPriceList(url: string = PRICE_LIST_URL): Promise<Pric
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
+    // A plain GET with simple headers only (no CORS preflight on web). GitHub caches the file
+    // for 5 minutes, which is nothing next to the 12-hour refresh.
     const res = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
     if (!res.ok) return null;
     return parsePriceList(await res.json());

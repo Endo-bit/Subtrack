@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import * as Haptics from 'expo-haptics';
 import { Href, router } from 'expo-router';
 import { GraduationCap, LayoutGrid, MessageSquare, Share2, ShieldCheck } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
@@ -46,6 +47,20 @@ export default function SettingsScreen() {
   const dark = useColorScheme() === 'dark';
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
+  // Test notification: confirm the tap right away (it takes a few seconds to arrive) and ignore
+  // repeat taps until it has had time to show up.
+  const [testSentAt, setTestSentAt] = useState<number | null>(null);
+  useEffect(() => {
+    if (testSentAt === null) return;
+    const timer = setTimeout(() => setTestSentAt(null), 8000);
+    return () => clearTimeout(timer);
+  }, [testSentAt]);
+  const sendTest = () => {
+    if (testSentAt !== null) return;
+    setTestSentAt(Date.now());
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    sendTestNotification(t).catch(() => {});
+  };
   const [shareOpen, setShareOpen] = useState(false);
   // What the OS actually has queued, so "are my reminders coming?" has a visible answer.
   const [queued, setQueued] = useState<{ count: number; next: Date | null } | null>(null);
@@ -243,8 +258,16 @@ export default function SettingsScreen() {
                     .replace('{n}', String(queued.count))
                 : t.noRemindersScheduled}
             </Text>
-            <Pressable onPress={() => sendTestNotification(t).catch(() => {})} hitSlop={8}>
-              <Text style={styles.notificationsOffText}>{t.testNotificationBtn}</Text>
+            <Pressable
+              onPress={sendTest}
+              disabled={testSentAt !== null}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: testSentAt !== null }}
+            >
+              <Text style={[styles.notificationsOffText, testSentAt !== null && styles.testSent]}>
+                {testSentAt !== null ? `✓ ${t.testNotificationSent}` : t.testNotificationBtn}
+              </Text>
             </Pressable>
           </View>
         )}
@@ -528,6 +551,7 @@ const styles = StyleSheet.create({
   dangerText: { color: '#D64545' },
   notificationsOnText: { color: theme.success, fontWeight: '700' },
   notificationsOffText: { color: theme.accent, fontWeight: '700' },
+  testSent: { color: theme.success },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   flex: { flex: 1 },
   reminderStatus: { borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12, marginTop: 8, gap: 8 },

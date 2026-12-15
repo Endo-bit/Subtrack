@@ -15,14 +15,18 @@ import {
   View,
 } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
+import { ServiceLogo } from '@/components/ServiceLogo';
 import { SettlementCard } from '@/components/SettlementCard';
+import { ShareSheet } from '@/components/ShareSheet';
 import { theme, type as t_ } from '@/constants/theme';
 import { useSubTrack } from '@/context/SubTrackContext';
+import { useKeyboardScroll } from '@/hooks/useKeyboardScroll';
 import { useFocusedNow } from '@/hooks/useFocusedNow';
 import { track } from '@/utils/analytics';
 import { formatMoney } from '@/utils/currency';
-import { settlementMessage, signedMoney } from '@/utils/settlementMessage';
-import { personName, settlementForMonth } from '@/utils/split';
+import { itemMoney, settlementItemNote, settlementMessage } from '@/utils/settlementMessage';
+import { Subscription } from '@/types/subscription';
+import { cleanMembers, isShared, personName, settlementForMonth } from '@/utils/split';
 
 /**
  * Monthly settle-up for split subscriptions: per pair of people, who owes whom after offsetting
@@ -32,11 +36,15 @@ export default function SettlementScreen() {
   const { t, locale, currency, subscriptions, people, settledTransfers, toggleSettled, renamePerson, removePerson } =
     useSubTrack();
   const dark = useColorScheme() === 'dark';
+  const kb = useKeyboardScroll();
   const now = useFocusedNow();
   const [offset, setOffset] = useState(0);
   const [sharing, setSharing] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
+  const [shareSubId, setShareSubId] = useState<string | null>(null);
+  const shareSub: Subscription | undefined = subscriptions.find((s) => s.id === shareSubId);
+  const active = subscriptions.filter((s) => !s.isCancelled);
   const cardRef = useRef<View>(null);
 
   const monthDate = new Date(now.getFullYear(), now.getMonth() + offset, 1, 12);
@@ -80,7 +88,7 @@ export default function SettlementScreen() {
   const card = { backgroundColor: dark ? theme.cardDark : theme.card };
 
   return (
-    <ScrollView style={[styles.screen, dark && styles.screenDark]} contentContainerStyle={styles.content}>
+    <ScrollView style={[styles.screen, dark && styles.screenDark]} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" ref={kb.ref} automaticallyAdjustKeyboardInsets keyboardDismissMode="interactive">
       <Pressable onPress={() => router.back()} style={styles.back} accessibilityRole="button" accessibilityLabel={t.back}>
         <Text style={[styles.backText, text]}>←</Text>
       </Pressable>
@@ -113,10 +121,15 @@ export default function SettlementScreen() {
               </View>
               {x.items.map((i, n) => (
                 <View key={`${i.subscriptionId}-${n}`} style={styles.rowBetween}>
-                  <Text style={styles.muted} numberOfLines={1}>
-                    {i.name}
-                  </Text>
-                  <Text style={styles.muted}>{signedMoney(i.amount, x.currency)}</Text>
+                  <View style={styles.flex}>
+                    <Text style={styles.muted} numberOfLines={1}>
+                      {i.name}
+                    </Text>
+                    <Text style={styles.note} numberOfLines={1}>
+                      {settlementItemNote(i, x, name, t)}
+                    </Text>
+                  </View>
+                  <Text style={styles.muted}>{itemMoney(i.amount, x)}</Text>
                 </View>
               ))}
               <Pressable
@@ -134,7 +147,7 @@ export default function SettlementScreen() {
           );
         })
       )}
-      {transfers.some((x) => x.items.some((i) => i.amount < 0)) && <Text style={styles.muted}>{t.settlementOffsetNote}</Text>}
+      {transfers.length > 0 && <Text style={styles.muted}>{t.settlementExplain}</Text>}
 
       {/* Only what's still open is sent, so a settled amount is never asked for twice. */}
       {open.length > 0 && (
@@ -159,6 +172,43 @@ export default function SettlementScreen() {
         </View>
       )}
 
+      {/* Where a split starts: every subscription, shared or not, one tap from its split sheet. */}
+      {active.length > 0 && (
+        <>
+          <Text style={styles.section}>{t.splitPickTitle}</Text>
+          <View style={[styles.box, card]}>
+            {active.map((s) => (
+              <Pressable
+                key={s.id}
+                style={styles.subRow}
+                onPress={() => setShareSubId(s.id)}
+                accessibilityRole="button"
+                accessibilityLabel={`${s.name}: ${isShared(s) ? t.shareEdit : t.shareStart}`}
+              >
+                <ServiceLogo service={s} size={30} />
+                <View style={styles.flex}>
+                  <Text style={[styles.personName, text]} numberOfLines={1}>
+                    {s.name}
+                  </Text>
+                  <Text style={styles.note} numberOfLines={1}>
+                    {isShared(s)
+                      ? t.shareWithLine.replace(
+                          '{names}',
+                          cleanMembers(s.share!.members)
+                            .map((m) => name(m.id))
+                            .join(', '),
+                        )
+                      : t.splitOffShort}
+                  </Text>
+                </View>
+                <Text style={styles.subAction}>{isShared(s) ? t.shareEdit : t.shareSheetTitle} →</Text>
+              </Pressable>
+            ))}
+          </View>
+        </>
+      )}
+      {shareSub && <ShareSheet sub={shareSub} visible={!!shareSub} onClose={() => setShareSubId(null)} />}
+
       {people.length > 0 && (
         <>
           <Text style={styles.section}>{t.settlementPeople}</Text>
@@ -166,7 +216,7 @@ export default function SettlementScreen() {
             {people.map((p) => (
               <View key={p.id} style={styles.personRow}>
                 {editing === p.id ? (
-                  <TextInput
+                  <TextInput onFocus={kb.onInputFocus}
                     value={editName}
                     onChangeText={setEditName}
                     autoFocus
@@ -244,7 +294,10 @@ const styles = StyleSheet.create({
   shareText: { ...t_.captionBold, color: theme.accent },
   offscreen: { position: 'absolute', left: -2000, top: 0 },
   capture: { backgroundColor: '#1D140E', padding: 18 },
+  note: { fontSize: 11, color: theme.textMuted, opacity: 0.8 },
   section: { ...t_.captionBold, color: theme.textMuted, marginTop: 10 },
+  subRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6 },
+  subAction: { color: theme.accent, fontWeight: '700', fontSize: 13 },
   personRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
   personName: { fontSize: 15, fontWeight: '600', color: theme.text },
   flex: { flex: 1 },

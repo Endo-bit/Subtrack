@@ -1,9 +1,10 @@
 import { Check, Lightbulb, X } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useColorScheme, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useColorScheme, View } from 'react-native';
 import { theme, type as t_ } from '@/constants/theme';
 import { track } from '@/utils/analytics';
 import { useSubTrack } from '@/context/SubTrackContext';
+import { useKeyboardScroll } from '@/hooks/useKeyboardScroll';
 import { ME, ParticipantId, SplitMethod, Subscription, SubscriptionShare } from '@/types/subscription';
 import { currencySymbol, formatMoney } from '@/utils/currency';
 import { findPresetPlan } from '@/utils/priceList';
@@ -24,6 +25,7 @@ const parseNum = (s: string) => {
 export function ShareSheet({ sub, visible, onClose }: { sub: Subscription; visible: boolean; onClose: () => void }) {
   const { t, currency, people, addPerson, setShare, presetServices } = useSubTrack();
   const dark = useColorScheme() === 'dark';
+  const kb = useKeyboardScroll();
   const [draft, setDraft] = useState<Draft>({ members: [], method: 'equal', payer: ME });
   const [newName, setNewName] = useState('');
   const billedIn = billingCurrency(sub, currency);
@@ -91,7 +93,7 @@ export function ShareSheet({ sub, visible, onClose }: { sub: Subscription; visib
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView style={styles.overlay} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={[styles.sheet, dark && styles.sheetDark]}>
           <View style={styles.header}>
             <Text style={[styles.title, text]} numberOfLines={1}>
@@ -101,7 +103,7 @@ export function ShareSheet({ sub, visible, onClose }: { sub: Subscription; visib
               <X size={20} color={theme.textMuted} />
             </Pressable>
           </View>
-          <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+          <ScrollView ref={kb.ref} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
             <Text style={styles.hint}>{t.shareIntro}</Text>
 
             <Text style={styles.label}>{t.sharePeople}</Text>
@@ -117,7 +119,7 @@ export function ShareSheet({ sub, visible, onClose }: { sub: Subscription; visib
               })}
             </View>
             <View style={styles.row}>
-              <TextInput
+              <TextInput onFocus={kb.onInputFocus}
                 value={newName}
                 onChangeText={setNewName}
                 placeholder={t.shareAddPersonPlaceholder}
@@ -149,7 +151,7 @@ export function ShareSheet({ sub, visible, onClose }: { sub: Subscription; visib
                       <Text style={[styles.valueName, text]} numberOfLines={1}>
                         {name(m.id)}
                       </Text>
-                      <TextInput
+                      <TextInput onFocus={kb.onInputFocus}
                         value={m.value}
                         onChangeText={(v) =>
                           setDraft((d) => ({ ...d, members: d.members.map((x) => (x.id === m.id ? { ...x, value: v } : x)) }))
@@ -213,7 +215,7 @@ export function ShareSheet({ sub, visible, onClose }: { sub: Subscription; visib
             )}
           </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

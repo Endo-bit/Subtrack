@@ -126,7 +126,14 @@ type State = {
   tomorrowSummary: boolean;
   /** Settlement transfers marked as settled (`Transfer.key`: month, pair and currency). */
   settledTransfers: string[];
+  /** The "what's new" tour last shown (WHATS_NEW_ID); null = never. */
+  whatsNewSeen: string | null;
+  /** The Home "split a subscription" hint was closed. */
+  splitHintDismissed: boolean;
 };
+
+/** Bump to show the "what's new" tour once more to people who already use the app. */
+export const WHATS_NEW_ID = '2026-12-split';
 
 const isPerson = (p: unknown): p is Person =>
   !!p && typeof (p as Person).id === 'string' && typeof (p as Person).name === 'string' && (p as Person).id !== 'me';
@@ -192,6 +199,8 @@ const migrateState = (raw: State): State => {
   amountView: raw.amountView === 'mine' ? 'mine' : 'billed',
   payday: sanitizePayday(raw.payday),
   tomorrowSummary: raw.tomorrowSummary ?? true,
+  whatsNewSeen: typeof raw.whatsNewSeen === 'string' ? raw.whatsNewSeen : null,
+  splitHintDismissed: raw.splitHintDismissed === true,
   settledTransfers: Array.isArray(raw.settledTransfers)
     ? raw.settledTransfers.filter((k): k is string => typeof k === 'string')
     : [],
@@ -255,6 +264,8 @@ const initialState: State = {
   payday: null,
   tomorrowSummary: true,
   settledTransfers: [],
+  whatsNewSeen: null,
+  splitHintDismissed: false,
 };
 
 export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
@@ -631,6 +642,11 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
    * permission is asked for right after the first subscription is added — but through our own
    * sheet first, which explains what they'll get and can be dismissed without consequence.
    */
+  /** Existing users see the new-features tour once, when nothing else is asking for attention. */
+  const whatsNewDue =
+    hasLoaded && state.hasSeenOnboarding && state.whatsNewSeen !== WHATS_NEW_ID && !pendingTrialFollowUp;
+  const markWhatsNewSeen = useCallback(() => updateSettings({ whatsNewSeen: WHATS_NEW_ID }), [updateSettings]);
+
   const shouldShowNotificationPrimer = useMemo(() => {
     if (!hasLoaded || primerAnsweredThisSession || pendingTrialFollowUp) return false;
     if (notificationPermission !== 'undetermined' || state.reminderDays === 0) return false;
@@ -648,6 +664,8 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
     state.notificationPrimerAskCount,
     state.notificationPrimerLastAskedAt,
   ]);
+  // The notification primer goes first; the tour waits for the next time Home is shown.
+  const showWhatsNew = whatsNewDue && !shouldShowNotificationPrimer;
 
   const answerNotificationPrimer = useCallback(
     async (accepted: boolean): Promise<void> => {
@@ -862,6 +880,8 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
     dismissPriceHike,
     proPriceOptions,
     pendingTrialFollowUp,
+    showWhatsNew,
+    markWhatsNewSeen,
     answerTrialFollowUp,
     shouldAskForReview: state.subscriptionsAdded >= 3 && !state.hasAskedForReview,
     markReviewAsked,

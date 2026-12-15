@@ -4,14 +4,14 @@ import { Modal, Pressable, StyleSheet } from 'react-native';
 import { TutorialSlides } from '@/components/TutorialSlides';
 import { useSubTrack } from '@/context/SubTrackContext';
 
-type Props = { visible: boolean; onClose: () => void };
+type Props = { visible: boolean; onClose: () => void; mode?: 'full' | 'whatsNew' };
 
 /** Lets the user revisit the onboarding tutorial anytime from Settings. */
-export function TutorialModal({ visible, onClose }: Props) {
+export function TutorialModal({ visible, onClose, mode = 'full' }: Props) {
   const { t } = useSubTrack();
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <TutorialSlides onDone={onClose} />
+      <TutorialSlides onDone={onClose} mode={mode} />
       <Pressable
         style={styles.closeBtn}
         onPress={onClose}

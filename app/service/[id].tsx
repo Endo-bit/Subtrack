@@ -13,6 +13,7 @@ import {
 import { BillingDatePicker } from '@/components/BillingDatePicker';
 import { ServiceLogo } from '@/components/ServiceLogo';
 import { useSubTrack } from '@/context/SubTrackContext';
+import { useKeyboardScroll } from '@/hooks/useKeyboardScroll';
 import { theme } from '@/constants/theme';
 import { track } from '@/utils/analytics';
 import { BillingCycle, Category, PresetService, ServicePlan, Subscription } from '@/types/subscription';
@@ -57,6 +58,7 @@ export default function ServiceAddScreen() {
     catalogPrice,
   } = useSubTrack();
   const dark = useColorScheme() === 'dark';
+  const kb = useKeyboardScroll();
 
   const continuingSub = continueSubId
     ? subscriptions.find((sub) => sub.id === continueSubId)
@@ -237,6 +239,7 @@ export default function ServiceAddScreen() {
       style={[styles.screen, dark && styles.dark]}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
+      ref={kb.ref} automaticallyAdjustKeyboardInsets keyboardDismissMode="interactive"
     >
       <Pressable onPress={() => router.back()} style={styles.back}>
         <Text style={[styles.backText, dark && styles.textLight]}>←</Text>
@@ -269,7 +272,7 @@ export default function ServiceAddScreen() {
       {isManual && (
         <View style={styles.section}>
           <Text style={[styles.label, dark && styles.textLight]}>{t.name}</Text>
-          <TextInput
+          <TextInput onFocus={kb.onInputFocus}
             value={name}
             onChangeText={setName}
             style={[styles.input, dark && styles.inputDark]}
@@ -328,7 +331,7 @@ export default function ServiceAddScreen() {
       {(customMode || isManual) && (
         <View style={styles.section}>
           <Text style={[styles.label, dark && styles.textLight]}>{`${t.price} (${currencySymbol(subCurrency)})`}</Text>
-          <TextInput
+          <TextInput onFocus={kb.onInputFocus}
             value={price}
             onChangeText={setPrice}
             keyboardType="decimal-pad"
@@ -481,7 +484,7 @@ export default function ServiceAddScreen() {
 
       <View style={styles.section}>
         <Text style={[styles.label, dark && styles.textLight]}>{t.note}</Text>
-        <TextInput
+        <TextInput onFocus={kb.onInputFocus}
           value={note}
           onChangeText={setNote}
           style={[styles.input, dark && styles.inputDark]}

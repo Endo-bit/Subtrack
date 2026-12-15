@@ -1,9 +1,10 @@
 import { X } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useColorScheme, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useColorScheme, View } from 'react-native';
 import { theme, type as t_ } from '@/constants/theme';
 import { track } from '@/utils/analytics';
 import { useSubTrack } from '@/context/SubTrackContext';
+import { useKeyboardScroll } from '@/hooks/useKeyboardScroll';
 import { Strings } from '@/i18n/strings';
 import { PaydaySchedule, WeekendShift } from '@/types/subscription';
 import { localNoon, nextPayday, parseLocalDate, toLocalDateString, weekdayOrder } from '@/utils/payday';
@@ -49,6 +50,7 @@ export function describePayday(s: PaydaySchedule | null, t: Strings, locale: str
 export function PaydaySheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { t, locale, payday, updateSettings } = useSubTrack();
   const dark = useColorScheme() === 'dark';
+  const kb = useKeyboardScroll();
   const [kind, setKind] = useState<Kind>('none');
   const [day, setDay] = useState('25');
   const [day2, setDay2] = useState('15');
@@ -128,7 +130,7 @@ export function PaydaySheet({ visible, onClose }: { visible: boolean; onClose: (
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView style={styles.overlay} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={[styles.sheet, dark && styles.sheetDark]}>
           <View style={styles.header}>
             <Text style={[styles.title, text]}>{t.paydayTitle}</Text>
@@ -136,7 +138,7 @@ export function PaydaySheet({ visible, onClose }: { visible: boolean; onClose: (
               <X size={20} color={theme.textMuted} />
             </Pressable>
           </View>
-          <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+          <ScrollView ref={kb.ref} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
             <Text style={styles.hint}>{t.paydayIntro}</Text>
             <View style={styles.wrap}>
               {kinds.map(([k, label]) => (
@@ -150,9 +152,9 @@ export function PaydaySheet({ visible, onClose }: { visible: boolean; onClose: (
               <>
                 <Text style={styles.label}>{kind === 'monthlyDay' ? t.paydayDayLabel : t.paydayDaysLabel}</Text>
                 <View style={styles.row}>
-                  <TextInput value={day} onChangeText={setDay} keyboardType="number-pad" maxLength={2} style={input} />
+                  <TextInput onFocus={kb.onInputFocus} value={day} onChangeText={setDay} keyboardType="number-pad" maxLength={2} style={input} />
                   {kind === 'twiceMonthly' && (
-                    <TextInput value={day2} onChangeText={setDay2} keyboardType="number-pad" maxLength={2} style={input} />
+                    <TextInput onFocus={kb.onInputFocus} value={day2} onChangeText={setDay2} keyboardType="number-pad" maxLength={2} style={input} />
                   )}
                 </View>
                 <Text style={styles.hint}>{t.paydayShortMonthHint}</Text>
@@ -209,7 +211,7 @@ export function PaydaySheet({ visible, onClose }: { visible: boolean; onClose: (
             </Pressable>
           </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

@@ -1,17 +1,6 @@
 import * as Sharing from 'expo-sharing';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  useColorScheme,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useColorScheme, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { ReceiptCard, ReceiptData } from '@/components/ReceiptCard';
 import { theme } from '@/constants/theme';
@@ -83,7 +72,7 @@ export function ReceiptSheet({ visible, onClose }: { visible: boolean; onClose: 
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView style={styles.overlay} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={[styles.sheet, dark && styles.sheetDark]}>
           <ScrollView
             style={styles.previewScroll}
@@ -115,7 +104,7 @@ export function ReceiptSheet({ visible, onClose }: { visible: boolean; onClose: 
             <Text style={styles.ghostText}>{t.cancel}</Text>
           </Pressable>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

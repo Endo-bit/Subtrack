@@ -26,8 +26,10 @@ describe('settlementMessage', () => {
     const msg = settlementMessage([tr({})], [], 'December 2026', people, t);
     const lines = msg.split('\n');
     expect(lines[0]).toBe('Split costs · December 2026');
-    expect(msg).toContain('Aki → You: ¥600');
-    expect(msg).toContain('  · Netflix ¥600');
+    expect(msg).toContain('From Aki to You: ¥600');
+    // Each line says whose share it is and who paid the bill, so it reads without the app.
+    expect(msg).toContain('  Netflix ¥600 (For Aki · You paid the bill)');
+    expect(msg).toContain(t.settlementExplain);
     expect(lines[lines.length - 1]).toBe(APP_STORE_URL);
     expect(lines[lines.length - 2]).toBe('— Split with Subslip');
   });
@@ -38,7 +40,7 @@ describe('settlementMessage', () => {
     const y = tr({ from: 'p2', key: '2026-12|p2|me|JPY' });
     const msg = settlementMessage([x, y], [x.key], 'Dec', people, t);
     expect(msg).not.toContain('Aki');
-    expect(msg).toContain('Ben → You');
+    expect(msg).toContain('From Ben to You');
   });
 
   test('offset items show with a real minus and keep currency decimals', () => {
@@ -52,14 +54,16 @@ describe('settlementMessage', () => {
       ],
     });
     const msg = settlementMessage([x], [], 'Dec', people, t);
-    expect(msg).toContain('$4.50');
-    expect(msg).toContain('iCloud −$3.00');
+    expect(msg).toContain('From Aki to You: $4.50');
+    expect(msg).toContain('Spotify +$7.50 (For Aki · You paid the bill)');
+    // The other way round: Aki paid iCloud, so the user's share of it is subtracted.
+    expect(msg).toContain('iCloud −$3.00 (For You · Aki paid the bill)');
     expect(signedMoney(-600, 'JPY')).toBe('−¥600');
   });
 
   test('a removed person still renders without crashing', () => {
     const msg = settlementMessage([tr({ from: 'gone' })], [], 'Dec', people, t);
-    expect(msg.split('\n')[2]).toMatch(/→ You: ¥600$/);
+    expect(msg.split('\n')[2]).toMatch(/ to You: ¥600$/);
   });
 });
 

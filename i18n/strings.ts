@@ -410,6 +410,30 @@ export type Strings = {
   settlementRename: string;
   settlementRemovePersonTitle: string;
   settlementRemovePersonBody: string;
+  testNotificationSent: string;
+  settlementPaysLine: string;
+  settlementItemShare: string;
+  settlementNetLabel: string;
+  settlementExplain: string;
+  splitHintTitle: string;
+  splitHintBody: string;
+  splitPickTitle: string;
+  shareWithLine: string;
+  splitOffShort: string;
+  tourRemainingTitle: string;
+  tourRemainingBody: string;
+  tourSplitTitle: string;
+  tourSplitBody: string;
+  tourSplitStep1: string;
+  tourSplitStep2: string;
+  tourSplitStep3: string;
+  tourHikeTitle: string;
+  tourHikeBody: string;
+  tourSampleName: string;
+  tourSampleName2: string;
+  whatsNewBadge: string;
+  tutorialSkip: string;
+  tutorialNext: string;
 };
 
 export const strings: Record<Language, Strings> = {
@@ -797,7 +821,7 @@ export const strings: Record<Language, Strings> = {
     shareOweBody: "Dein Anteil: {amount}, an {name}.",
     settlementTitle: "Abrechnen",
     settlementNothing: "Diesen Monat gibt es nichts abzurechnen.",
-    settlementNoShares: "Teile ein Abo in seiner Detailansicht, um hier zu sehen, wer wem was schuldet.",
+    settlementNoShares: "Wähle unten ein Abo und teile es – hier erscheint dann, wer wem etwas schuldet.",
     settlementAllSettled: "Diesen Monat alles abgerechnet",
     settlementMarkSettled: "Als erledigt markieren",
     settlementSettled: "Erledigt",
@@ -811,6 +835,30 @@ export const strings: Record<Language, Strings> = {
     settlementRename: "Umbenennen",
     settlementRemovePersonTitle: "{name} entfernen?",
     settlementRemovePersonBody: "Die Person wird aus allen Aufteilungen entfernt.",
+    testNotificationSent: "Gesendet! Sie kommt in etwa 5 Sekunden an",
+    settlementPaysLine: "Von {from} an {to}: {amount}",
+    settlementItemShare: "Für {name} · {payer} hat bezahlt",
+    settlementNetLabel: "Saldo",
+    settlementExplain: "Wer ein Abo bezahlt hat, bekommt die Anteile der anderen zurück. Anteile in die andere Richtung werden abgezogen, so zahlt jede Person nur einmal.",
+    splitHintTitle: "Ein Abo teilen",
+    splitHintBody: "Teilst du Netflix oder Spotify mit Familie oder Freunden? Sieh, was jede Person zahlt und wer wem etwas schuldet.",
+    splitPickTitle: "Abo zum Teilen auswählen",
+    shareWithLine: "Geteilt mit {names}",
+    splitOffShort: "Nicht geteilt",
+    tourRemainingTitle: "Was kommt noch?",
+    tourRemainingBody: "Oben auf der Startseite steht, was diesen Monat noch abgebucht wird und wann. Mit deinem Zahltag siehst du, was vorher abgeht.",
+    tourSplitTitle: "Mit Familie und Freunden teilen",
+    tourSplitBody: "Die anderen brauchen die App nicht. Namen bleiben auf deinem Handy.",
+    tourSplitStep1: "Tippe auf der Startseite auf „Ein Abo teilen“ oder öffne ein Abo",
+    tourSplitStep2: "Tippe auf Teilen, füge Namen hinzu und wähle die Aufteilung",
+    tourSplitStep3: "Schick am Monatsende als Text oder Bild, wer wem was schuldet",
+    tourHikeTitle: "Preiserhöhungen im Blick",
+    tourHikeBody: "Erhöht ein Dienst seinen Preis, sagt Subslip dir einmal Bescheid – mit altem und neuem Preis.",
+    tourSampleName: "Alex",
+    tourSampleName2: "Sam",
+    whatsNewBadge: "Neu",
+    tutorialSkip: "Überspringen",
+    tutorialNext: "Weiter",
   },
   fr: {
     overview: 'Accueil',
@@ -1196,7 +1244,7 @@ export const strings: Record<Language, Strings> = {
     shareOweBody: "Votre part : {amount}, à {name}.",
     settlementTitle: "Régler les comptes",
     settlementNothing: "Rien à régler ce mois-ci.",
-    settlementNoShares: "Partagez un abonnement depuis sa fiche pour voir ici qui doit quoi à qui.",
+    settlementNoShares: "Choisissez un abonnement ci-dessous et partagez-le : qui doit quoi à qui s'affichera ici.",
     settlementAllSettled: "Tout est réglé ce mois-ci",
     settlementMarkSettled: "Marquer comme réglé",
     settlementSettled: "Réglé",
@@ -1210,6 +1258,30 @@ export const strings: Record<Language, Strings> = {
     settlementRename: "Renommer",
     settlementRemovePersonTitle: "Retirer {name} ?",
     settlementRemovePersonBody: "Cette personne sera retirée de tous les partages.",
+    testNotificationSent: "Envoyée ! Elle arrive dans 5 secondes environ",
+    settlementPaysLine: "De {from} à {to} : {amount}",
+    settlementItemShare: "Pour {name} · {payer} a payé",
+    settlementNetLabel: "Solde",
+    settlementExplain: "Qui a payé un abonnement récupère la part des autres. Les parts dues dans l'autre sens sont déduites : chacun ne fait qu'un paiement.",
+    splitHintTitle: "Partager un abonnement",
+    splitHintBody: "Vous partagez Netflix ou Spotify en famille ou entre amis ? Voyez la part de chacun et qui doit quoi à qui.",
+    splitPickTitle: "Choisir un abonnement à partager",
+    shareWithLine: "Partagé avec {names}",
+    splitOffShort: "Non partagé",
+    tourRemainingTitle: "Combien reste-t-il à payer ?",
+    tourRemainingBody: "En haut de l'accueil : ce qui sera encore prélevé ce mois-ci, et quand. Indiquez votre jour de paie pour voir ce qui part avant.",
+    tourSplitTitle: "Partager en famille ou entre amis",
+    tourSplitBody: "Les autres n'ont pas besoin de l'app. Les noms restent sur votre téléphone.",
+    tourSplitStep1: "Touchez « Partager un abonnement » sur l'accueil, ou ouvrez un abonnement",
+    tourSplitStep2: "Touchez Partager, ajoutez des noms et choisissez la répartition",
+    tourSplitStep3: "En fin de mois, envoyez qui doit quoi en texte ou en image",
+    tourHikeTitle: "Hausses de prix signalées",
+    tourHikeBody: "Quand un service suivi augmente son prix, Subslip vous prévient une fois, avec l'ancien et le nouveau prix.",
+    tourSampleName: "Alex",
+    tourSampleName2: "Sam",
+    whatsNewBadge: "Nouveau",
+    tutorialSkip: "Passer",
+    tutorialNext: "Suivant",
   },
   en: {
     overview: 'Overview',
@@ -1595,7 +1667,7 @@ export const strings: Record<Language, Strings> = {
     shareOweBody: "Your part: {amount}, to {name}.",
     settlementTitle: "Settle up",
     settlementNothing: "Nothing to settle this month.",
-    settlementNoShares: "Split a subscription from its detail screen to see who owes whom here.",
+    settlementNoShares: "Pick a subscription below and split it — who owes whom will show up here.",
     settlementAllSettled: "All settled this month",
     settlementMarkSettled: "Mark as settled",
     settlementSettled: "Settled",
@@ -1609,6 +1681,30 @@ export const strings: Record<Language, Strings> = {
     settlementRename: "Rename",
     settlementRemovePersonTitle: "Remove {name}?",
     settlementRemovePersonBody: "They will be taken out of every split.",
+    testNotificationSent: "Sent! It arrives in about 5 seconds",
+    settlementPaysLine: "From {from} to {to}: {amount}",
+    settlementItemShare: "For {name} · {payer} paid the bill",
+    settlementNetLabel: "Net",
+    settlementExplain: "Whoever paid a subscription gets the others' shares back. Shares owed the other way are subtracted, so each person makes one payment.",
+    splitHintTitle: "Split a subscription",
+    splitHintBody: "Share Netflix or Spotify with family or friends? See each person's part and who owes whom.",
+    splitPickTitle: "Choose a subscription to split",
+    shareWithLine: "Split with {names}",
+    splitOffShort: "Not split",
+    tourRemainingTitle: "How much is still to come?",
+    tourRemainingBody: "The top of Home shows what will still be charged this month, and when. Set your payday to see what goes out before it.",
+    tourSplitTitle: "Split with family and friends",
+    tourSplitBody: "The others don't need the app. Names stay on your phone.",
+    tourSplitStep1: "Tap “Split a subscription” on Home, or open any subscription",
+    tourSplitStep2: "Tap Split, add names and choose how to divide",
+    tourSplitStep3: "At the end of the month, send who owes whom as text or an image",
+    tourHikeTitle: "Price rises, flagged",
+    tourHikeBody: "When a service you track raises its price, Subslip tells you once, with the old and the new price.",
+    tourSampleName: "Alex",
+    tourSampleName2: "Sam",
+    whatsNewBadge: "New",
+    tutorialSkip: "Skip",
+    tutorialNext: "Next",
   },
   es: {
     overview: 'Resumen',
@@ -1995,7 +2091,7 @@ export const strings: Record<Language, Strings> = {
     shareOweBody: "Tu parte: {amount}, para {name}.",
     settlementTitle: "Ajustar cuentas",
     settlementNothing: "Nada que ajustar este mes.",
-    settlementNoShares: "Comparte una suscripción desde su ficha para ver aquí quién debe a quién.",
+    settlementNoShares: "Elige abajo una suscripción y compártela: aquí verás quién le debe a quién.",
     settlementAllSettled: "Todo ajustado este mes",
     settlementMarkSettled: "Marcar como pagado",
     settlementSettled: "Pagado",
@@ -2009,6 +2105,30 @@ export const strings: Record<Language, Strings> = {
     settlementRename: "Cambiar nombre",
     settlementRemovePersonTitle: "¿Quitar a {name}?",
     settlementRemovePersonBody: "Se quitará de todos los repartos.",
+    testNotificationSent: "¡Enviada! Llega en unos 5 segundos",
+    settlementPaysLine: "De {from} a {to}: {amount}",
+    settlementItemShare: "Parte de {name} · pagó {payer}",
+    settlementNetLabel: "Neto",
+    settlementExplain: "Quien pagó una suscripción recupera la parte de los demás. Lo que se debe en sentido contrario se resta, así cada persona hace un solo pago.",
+    splitHintTitle: "Compartir una suscripción",
+    splitHintBody: "¿Compartes Netflix o Spotify con familia o amigos? Mira cuánto paga cada uno y quién le debe a quién.",
+    splitPickTitle: "Elige una suscripción para compartir",
+    shareWithLine: "Compartida con {names}",
+    splitOffShort: "Sin compartir",
+    tourRemainingTitle: "¿Cuánto falta por pagar?",
+    tourRemainingBody: "Arriba en Inicio verás lo que aún se cobrará este mes y cuándo. Indica tu día de cobro para ver lo que sale antes.",
+    tourSplitTitle: "Comparte con familia y amigos",
+    tourSplitBody: "Los demás no necesitan la app. Los nombres se quedan en tu teléfono.",
+    tourSplitStep1: "Toca «Compartir una suscripción» en Inicio o abre una suscripción",
+    tourSplitStep2: "Toca Compartir, añade nombres y elige cómo dividir",
+    tourSplitStep3: "A fin de mes, envía quién debe a quién como texto o imagen",
+    tourHikeTitle: "Subidas de precio, avisadas",
+    tourHikeBody: "Cuando un servicio que sigues sube de precio, Subslip te avisa una vez, con el precio anterior y el nuevo.",
+    tourSampleName: "Alex",
+    tourSampleName2: "Sam",
+    whatsNewBadge: "Nuevo",
+    tutorialSkip: "Omitir",
+    tutorialNext: "Siguiente",
   },
   it,
   pt,

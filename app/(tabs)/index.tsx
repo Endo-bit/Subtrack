@@ -29,9 +29,10 @@ import { RatePrompt } from '@/components/RatePrompt';
 import { ReceiptSheet } from '@/components/ReceiptSheet';
 import { ServiceLogo } from '@/components/ServiceLogo';
 import { TrialFollowUpModal } from '@/components/TrialFollowUpModal';
+import { TutorialModal } from '@/components/TutorialModal';
 import { TutorialSlides } from '@/components/TutorialSlides';
 import { UpcomingCard } from '@/components/UpcomingCard';
-import { useSubTrack } from '@/context/SubTrackContext';
+import { useSubTrack, WHATS_NEW_ID } from '@/context/SubTrackContext';
 import { theme, type as t_ } from '@/constants/theme';
 import { useFocusedNow } from '@/hooks/useFocusedNow';
 import { track } from '@/utils/analytics';
@@ -68,6 +69,9 @@ export default function DashboardScreen() {
     subscriptions,
     amountView,
     hasShared,
+    showWhatsNew,
+    markWhatsNewSeen,
+    splitHintDismissed,
     viewMonthly,
     viewFactor,
     people,
@@ -156,17 +160,17 @@ export default function DashboardScreen() {
     return (
       <QuickStart
         onPick={(service) => {
-          updateSettings({ hasSeenOnboarding: true });
+          updateSettings({ hasSeenOnboarding: true, whatsNewSeen: WHATS_NEW_ID });
           openService(service, 'onboarding');
         }}
         onBrowse={() => {
           track.quickStartSkipped('browse');
-          updateSettings({ hasSeenOnboarding: true });
+          updateSettings({ hasSeenOnboarding: true, whatsNewSeen: WHATS_NEW_ID });
           router.push('/add');
         }}
         onSkip={() => {
           track.quickStartSkipped('skip');
-          updateSettings({ hasSeenOnboarding: true });
+          updateSettings({ hasSeenOnboarding: true, whatsNewSeen: WHATS_NEW_ID });
         }}
       />
     );
@@ -318,6 +322,33 @@ export default function DashboardScreen() {
             </Text>
           </View>
           <ChevronRight size={18} color={theme.textMuted} />
+        </Pressable>
+      )}
+
+      {/* ── Split costs — where to start, until something is shared ── */}
+      {!hasShared && !splitHintDismissed && subscriptions.some((s) => !s.isCancelled) && (
+        <Pressable
+          onPress={() => router.push('/settlement' as Href)}
+          style={[styles.notice, { backgroundColor: dark ? theme.cardDark : theme.card }]}
+          accessibilityRole="button"
+        >
+          <View style={styles.noticeIcon}>
+            <Users size={18} color={theme.accent} />
+          </View>
+          <View style={styles.noticeMain}>
+            <Text style={[styles.noticeTitle, dark && styles.textOnDark]}>{t.splitHintTitle}</Text>
+            <Text style={styles.noticeBody} numberOfLines={2}>
+              {t.splitHintBody}
+            </Text>
+          </View>
+          <Pressable
+            onPress={() => updateSettings({ splitHintDismissed: true })}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={t.cancel}
+          >
+            <X size={16} color={theme.textMuted} />
+          </Pressable>
         </Pressable>
       )}
 
@@ -499,6 +530,7 @@ export default function DashboardScreen() {
       <NotificationPrimer />
       <ReceiptSheet visible={receiptOpen} onClose={() => setReceiptOpen(false)} />
       <RatePrompt />
+      <TutorialModal visible={showWhatsNew} onClose={markWhatsNewSeen} mode="whatsNew" />
     </ScrollView>
   );
 }
