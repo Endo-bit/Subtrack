@@ -45,7 +45,7 @@ export async function refreshRemindersFromStorage(): Promise<void> {
   const subscriptions = (state.subscriptions ?? []).map(normalizeSubscription);
   const t = strings[language] ?? strings.en;
   const locale = localeForLanguage(language);
-  const convert = makeConvert(state.isPro ?? false, currency, state.exchangeRates ?? null);
+  const convert = makeConvert(currency, state.exchangeRates ?? null);
   await scheduleAllReminders(subscriptions, state.reminderDays ?? 3, t, locale, currency, convert, {
     people: state.people ?? [],
     tomorrowSummary: state.tomorrowSummary ?? true,

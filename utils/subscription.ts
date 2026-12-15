@@ -4,15 +4,11 @@ import { convertAmount, CurrencyCode, ExchangeRates } from '@/utils/currency';
 /** Converts a native amount (in `fromCurrency`, or the app's display currency if unset) to the display currency. No-op when omitted. */
 export type ConvertFn = (amount: number, fromCurrency?: CurrencyCode) => number;
 
-/** Real-time FX conversion is a Pro perk; everyone else sees native amounts unconverted. */
-export function makeConvert(
-  isPro: boolean,
-  displayCurrency: CurrencyCode,
-  rates: ExchangeRates | null,
-): ConvertFn {
+/** Converts subscriptions billed in another currency at the latest rates (free for everyone). */
+export function makeConvert(displayCurrency: CurrencyCode, rates: ExchangeRates | null): ConvertFn {
   return (amount, fromCurrency) => {
     const from = fromCurrency ?? displayCurrency;
-    if (!isPro || from === displayCurrency) return amount;
+    if (from === displayCurrency) return amount;
     return convertAmount(amount, from, displayCurrency, rates);
   };
 }

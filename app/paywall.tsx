@@ -93,7 +93,6 @@ export default function PaywallScreen() {
           <View style={styles.features}>
             <Feature label={t.limit} />
             <Feature label={t.diagnosisUnlimitedProOnly} />
-            <Feature label={t.fxProOnly} />
             <Feature label={t.paywallFeatureBackup} />
             <Feature label={t.analyticsProOnly} />
             <Feature label={t.customLogoProOnly} />

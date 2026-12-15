@@ -173,7 +173,7 @@ export default function ServiceAddScreen() {
       trialEndsAt: freeTrial
         ? new Date(contractStart.getTime() + trialDays * 86400000).toISOString()
         : undefined,
-      currency: isPro ? subCurrency : undefined,
+      currency: subCurrency,
       listPrice: snapshotListPrice(amount),
     };
   };
@@ -184,7 +184,7 @@ export default function ServiceAddScreen() {
    */
   const snapshotListPrice = (amount: number): Subscription['listPrice'] => {
     if (customMode || !selectedPlan) return undefined;
-    const billedIn = isPro ? subCurrency : currency;
+    const billedIn = subCurrency;
     const list = listPriceIn(selectedPlan, billedIn);
     return list !== null && list === amount ? { currency: billedIn, amount: list } : undefined;
   };
@@ -355,19 +355,12 @@ export default function ServiceAddScreen() {
       <View style={styles.section}>
         <Text style={[styles.label, dark && styles.textLight]}>
           {t.currency}
-          {!isPro ? ` · ${t.pro}` : ''}
         </Text>
         <View style={styles.chips}>
           {CURRENCIES.map((c) => (
             <Pressable
               key={c.code}
-              onPress={() => {
-                if (!isPro) {
-                  router.push({ pathname: '/paywall', params: { source: 'currency' } });
-                  return;
-                }
-                setSubCurrency(c.code);
-              }}
+              onPress={() => setSubCurrency(c.code)}
               style={[styles.chip, subCurrency === c.code && styles.chipActive]}
             >
               <Text style={[styles.chipText, subCurrency === c.code && styles.chipTextActive]}>

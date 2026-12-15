@@ -287,8 +287,8 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
   const locale = localeForLanguage(state.language);
 
   const convert: ConvertFn = useMemo(
-    () => makeConvert(state.isPro, state.currency, state.exchangeRates),
-    [state.isPro, state.currency, state.exchangeRates],
+    () => makeConvert(state.currency, state.exchangeRates),
+    [state.currency, state.exchangeRates],
   );
 
   // What the store last said about Pro. The saved state can finish loading after RevenueCat has
