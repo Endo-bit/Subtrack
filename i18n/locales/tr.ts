@@ -418,4 +418,11 @@ export const tr: Strings = {
   whatsNewBadge: "Yeni",
   tutorialSkip: "Atla",
   tutorialNext: "İleri",
+  firstAddStep1: "ADIM 1 / 2",
+  firstAddStep2: "Adım 2 / 2: kontrol et ve ekle",
+  firstAddStep2Body: "Planı, fiyatı ve ödemeye başladığın tarihi kontrol et, ardından alttaki “Ekle”ye dokun. Sonra değiştirebilirsin.",
+  firstAddSave: "Ekle",
+  firstAddDoneTitle: "İlk aboneliğin eklendi!",
+  firstAddDoneBody: "Her ödemeden önce hatırlatma alacaksın. Diğerlerini “{add}” ile ekle.",
+  firstAddCta: "İlk aboneliğini ekle",
 };

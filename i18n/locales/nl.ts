@@ -418,4 +418,11 @@ export const nl: Strings = {
   whatsNewBadge: "Nieuw",
   tutorialSkip: "Overslaan",
   tutorialNext: "Volgende",
+  firstAddStep1: "STAP 1 VAN 2",
+  firstAddStep2: "Stap 2 van 2: controleren en toevoegen",
+  firstAddStep2Body: "Controleer abonnement, prijs en de datum waarop je begon te betalen, en tik onderaan op ‘Toevoegen’. Je kunt het later wijzigen.",
+  firstAddSave: "Toevoegen",
+  firstAddDoneTitle: "Je eerste abonnement staat erin!",
+  firstAddDoneBody: "Je krijgt een herinnering vóór elke afschrijving. Voeg de rest toe met ‘{add}’.",
+  firstAddCta: "Eerste abonnement toevoegen",
 };

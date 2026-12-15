@@ -5,8 +5,8 @@
  * Apple:   parchment bg, body 16px/400, label 17px/600, rounded 18px cards, subtle hairlines
  */
 import { LinearGradient } from 'expo-linear-gradient';
-import { Href, router } from 'expo-router';
-import { BellOff, ChevronRight, LayoutGrid, PackageOpen, ReceiptText, Trash2, Users, X } from 'lucide-react-native';
+import { Href, router, useLocalSearchParams } from 'expo-router';
+import { BellOff, ChevronRight, LayoutGrid, PackageOpen, PartyPopper, ReceiptText, Trash2, Users, X } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import {
   Alert,
@@ -90,6 +90,9 @@ export default function DashboardScreen() {
   // The tour ends on picking a first subscription rather than on an empty dashboard.
   const [onboardingStep, setOnboardingStep] = useState<'slides' | 'quickStart'>('slides');
   const [receiptOpen, setReceiptOpen] = useState(false);
+  // Set by the add screen after the very first subscription: the tour's closing card.
+  const { firstAdded } = useLocalSearchParams<{ firstAdded?: string }>();
+  const [firstAddedClosed, setFirstAddedClosed] = useState(false);
   const money = (n: number) => formatMoney(n, currency);
   const [sort, setSort] = useState<SortMode>('date');
   const [cycleFilter, setCycleFilter] = useState<CycleFilter>('all');
@@ -150,6 +153,7 @@ export default function DashboardScreen() {
     if (onboardingStep === 'slides') {
       return (
         <TutorialSlides
+          finishLabel={t.firstAddCta}
           onDone={() => {
             track.onboardingCompleted();
             setOnboardingStep('quickStart');
@@ -296,6 +300,27 @@ export default function DashboardScreen() {
       </LinearGradient>
 
       <PriceHikeCard />
+
+      {/* ── First subscription added — what happens now ── */}
+      {firstAdded === '1' && !firstAddedClosed && active.length > 0 && (
+        <View style={[styles.notice, { backgroundColor: dark ? theme.cardDark : theme.card }]}>
+          <View style={styles.noticeIcon}>
+            <PartyPopper size={18} color={theme.accent} />
+          </View>
+          <View style={styles.noticeMain}>
+            <Text style={[styles.noticeTitle, dark && styles.textOnDark]}>{t.firstAddDoneTitle}</Text>
+            <Text style={styles.noticeBody}>{t.firstAddDoneBody.replace('{add}', `+ ${t.add}`)}</Text>
+          </View>
+          <Pressable
+            onPress={() => setFirstAddedClosed(true)}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={t.cancel}
+          >
+            <X size={16} color={theme.textMuted} />
+          </Pressable>
+        </View>
+      )}
 
       {/* ── Split costs — this month's settle-up at a glance ── */}
       {hasShared && (

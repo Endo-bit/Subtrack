@@ -418,4 +418,11 @@ export const zhHans: Strings = {
   whatsNewBadge: "新功能",
   tutorialSkip: "跳过",
   tutorialNext: "下一步",
+  firstAddStep1: "第 1 步，共 2 步",
+  firstAddStep2: "第 2 步，共 2 步：确认并添加",
+  firstAddStep2Body: "确认套餐、价格和开始付费的日期，然后点按最下方的“添加”。之后也可以修改。",
+  firstAddSave: "添加",
+  firstAddDoneTitle: "第一个订阅已添加！",
+  firstAddDoneBody: "每次扣款前都会提醒你。其他订阅可通过“{add}”添加。",
+  firstAddCta: "添加第一个订阅",
 };

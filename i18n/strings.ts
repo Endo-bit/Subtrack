@@ -434,6 +434,13 @@ export type Strings = {
   whatsNewBadge: string;
   tutorialSkip: string;
   tutorialNext: string;
+  firstAddStep1: string;
+  firstAddStep2: string;
+  firstAddStep2Body: string;
+  firstAddSave: string;
+  firstAddDoneTitle: string;
+  firstAddDoneBody: string;
+  firstAddCta: string;
 };
 
 export const strings: Record<Language, Strings> = {
@@ -859,6 +866,13 @@ export const strings: Record<Language, Strings> = {
     whatsNewBadge: "Neu",
     tutorialSkip: "Überspringen",
     tutorialNext: "Weiter",
+    firstAddStep1: "SCHRITT 1 VON 2",
+    firstAddStep2: "Schritt 2 von 2: prüfen und hinzufügen",
+    firstAddStep2Body: "Prüfe Tarif, Preis und das Datum, seit dem du zahlst, und tippe unten auf „Hinzufügen“. Du kannst es später ändern.",
+    firstAddSave: "Hinzufügen",
+    firstAddDoneTitle: "Dein erstes Abo ist drin!",
+    firstAddDoneBody: "Vor jeder Abbuchung bekommst du eine Erinnerung. Weitere Abos fügst du mit „{add}“ hinzu.",
+    firstAddCta: "Erstes Abo hinzufügen",
   },
   fr: {
     overview: 'Accueil',
@@ -1282,6 +1296,13 @@ export const strings: Record<Language, Strings> = {
     whatsNewBadge: "Nouveau",
     tutorialSkip: "Passer",
     tutorialNext: "Suivant",
+    firstAddStep1: "ÉTAPE 1 SUR 2",
+    firstAddStep2: "Étape 2 sur 2 : vérifier et ajouter",
+    firstAddStep2Body: "Vérifiez la formule, le prix et la date du premier paiement, puis touchez « Ajouter » en bas. Vous pourrez modifier plus tard.",
+    firstAddSave: "Ajouter",
+    firstAddDoneTitle: "Votre premier abonnement est ajouté !",
+    firstAddDoneBody: "Vous recevrez un rappel avant chaque prélèvement. Ajoutez les autres avec « {add} ».",
+    firstAddCta: "Ajouter mon premier abonnement",
   },
   en: {
     overview: 'Overview',
@@ -1705,6 +1726,13 @@ export const strings: Record<Language, Strings> = {
     whatsNewBadge: "New",
     tutorialSkip: "Skip",
     tutorialNext: "Next",
+    firstAddStep1: "STEP 1 OF 2",
+    firstAddStep2: "Step 2 of 2: check and add",
+    firstAddStep2Body: "Check the plan, the price and the date you started paying, then tap “Add” at the bottom. You can change it later.",
+    firstAddSave: "Add",
+    firstAddDoneTitle: "Your first subscription is in!",
+    firstAddDoneBody: "You'll get a reminder before each charge. Add the others with “{add}”.",
+    firstAddCta: "Add your first subscription",
   },
   es: {
     overview: 'Resumen',
@@ -2129,6 +2157,13 @@ export const strings: Record<Language, Strings> = {
     whatsNewBadge: "Nuevo",
     tutorialSkip: "Omitir",
     tutorialNext: "Siguiente",
+    firstAddStep1: "PASO 1 DE 2",
+    firstAddStep2: "Paso 2 de 2: revisa y añade",
+    firstAddStep2Body: "Revisa el plan, el precio y la fecha en que empezaste a pagar, y toca «Añadir» abajo. Puedes cambiarlo después.",
+    firstAddSave: "Añadir",
+    firstAddDoneTitle: "¡Tu primera suscripción está lista!",
+    firstAddDoneBody: "Recibirás un aviso antes de cada cobro. Añade las demás con «{add}».",
+    firstAddCta: "Añadir mi primera suscripción",
   },
   it,
   pt,

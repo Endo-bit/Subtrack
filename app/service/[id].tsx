@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { Href, router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import {
   Alert,
@@ -63,6 +63,8 @@ export default function ServiceAddScreen() {
   const continuingSub = continueSubId
     ? subscriptions.find((sub) => sub.id === continueSubId)
     : undefined;
+  // Nothing registered yet: this is the last step of the first-run tour.
+  const isFirstAdd = !continuingSub && subscriptions.length === 0;
 
   const isManual = id === 'manual';
   const service: PresetService = isManual
@@ -230,7 +232,8 @@ export default function ServiceAddScreen() {
         { text: t.pro, onPress: () => router.push({ pathname: '/paywall', params: { source: 'limit' } }) },
       ]);
     } else {
-      router.replace('/');
+      // The very first subscription: Home says what happens next, once.
+      router.replace((isFirstAdd ? '/?firstAdded=1' : '/') as Href);
     }
   };
 
@@ -244,6 +247,13 @@ export default function ServiceAddScreen() {
       <Pressable onPress={() => router.back()} style={styles.back}>
         <Text style={[styles.backText, dark && styles.textLight]}>←</Text>
       </Pressable>
+
+      {isFirstAdd && (
+        <View style={styles.continueBanner}>
+          <Text style={styles.continueBannerTitle}>{t.firstAddStep2}</Text>
+          <Text style={styles.continueBannerBody}>{t.firstAddStep2Body}</Text>
+        </View>
+      )}
 
       {!!continuingSub && (
         <View style={styles.continueBanner}>
@@ -493,7 +503,7 @@ export default function ServiceAddScreen() {
       </View>
 
       <Pressable style={styles.save} onPress={save}>
-        <Text style={styles.saveText}>{continuingSub ? t.continuePlanSave : t.save}</Text>
+        <Text style={styles.saveText}>{continuingSub ? t.continuePlanSave : isFirstAdd ? t.firstAddSave : t.save}</Text>
       </Pressable>
     </ScrollView>
   );

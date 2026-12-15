@@ -418,4 +418,11 @@ export const nb: Strings = {
   whatsNewBadge: "Nytt",
   tutorialSkip: "Hopp over",
   tutorialNext: "Neste",
+  firstAddStep1: "STEG 1 AV 2",
+  firstAddStep2: "Steg 2 av 2: sjekk og legg til",
+  firstAddStep2Body: "Sjekk abonnement, pris og datoen du begynte å betale, og trykk så på «Legg til» nederst. Du kan endre det senere.",
+  firstAddSave: "Legg til",
+  firstAddDoneTitle: "Det første abonnementet ditt er lagt til!",
+  firstAddDoneBody: "Du får en påminnelse før hvert trekk. Legg til de andre med «{add}».",
+  firstAddCta: "Legg til ditt første abonnement",
 };

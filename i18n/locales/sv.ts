@@ -418,4 +418,11 @@ export const sv: Strings = {
   whatsNewBadge: "Nytt",
   tutorialSkip: "Hoppa över",
   tutorialNext: "Nästa",
+  firstAddStep1: "STEG 1 AV 2",
+  firstAddStep2: "Steg 2 av 2: kontrollera och lägg till",
+  firstAddStep2Body: "Kontrollera plan, pris och datumet du började betala, och tryck sedan på ”Lägg till” längst ned. Du kan ändra det senare.",
+  firstAddSave: "Lägg till",
+  firstAddDoneTitle: "Din första prenumeration är tillagd!",
+  firstAddDoneBody: "Du får en påminnelse före varje dragning. Lägg till de andra med ”{add}”.",
+  firstAddCta: "Lägg till din första prenumeration",
 };

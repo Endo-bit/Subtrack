@@ -418,4 +418,11 @@ export const pl: Strings = {
   whatsNewBadge: "Nowość",
   tutorialSkip: "Pomiń",
   tutorialNext: "Dalej",
+  firstAddStep1: "KROK 1 Z 2",
+  firstAddStep2: "Krok 2 z 2: sprawdź i dodaj",
+  firstAddStep2Body: "Sprawdź plan, cenę i datę rozpoczęcia płatności, a potem stuknij „Dodaj” na dole. Możesz to później zmienić.",
+  firstAddSave: "Dodaj",
+  firstAddDoneTitle: "Pierwsza subskrypcja dodana!",
+  firstAddDoneBody: "Przed każdą płatnością dostaniesz przypomnienie. Pozostałe dodasz przyciskiem „{add}”.",
+  firstAddCta: "Dodaj pierwszą subskrypcję",
 };

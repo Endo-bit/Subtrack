@@ -418,4 +418,11 @@ export const da: Strings = {
   whatsNewBadge: "Nyt",
   tutorialSkip: "Spring over",
   tutorialNext: "Næste",
+  firstAddStep1: "TRIN 1 AF 2",
+  firstAddStep2: "Trin 2 af 2: tjek og tilføj",
+  firstAddStep2Body: "Tjek abonnement, pris og datoen, du begyndte at betale, og tryk så på “Tilføj” nederst. Du kan ændre det senere.",
+  firstAddSave: "Tilføj",
+  firstAddDoneTitle: "Dit første abonnement er tilføjet!",
+  firstAddDoneBody: "Du får en påmindelse før hver betaling. Tilføj de andre med “{add}”.",
+  firstAddCta: "Tilføj dit første abonnement",
 };

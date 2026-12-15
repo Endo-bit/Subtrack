@@ -418,4 +418,11 @@ export const fi: Strings = {
   whatsNewBadge: "Uutta",
   tutorialSkip: "Ohita",
   tutorialNext: "Seuraava",
+  firstAddStep1: "VAIHE 1/2",
+  firstAddStep2: "Vaihe 2/2: tarkista ja lisää",
+  firstAddStep2Body: "Tarkista paketti, hinta ja päivä, jolloin aloit maksaa, ja napauta alhaalta ”Lisää”. Voit muuttaa tietoja myöhemmin.",
+  firstAddSave: "Lisää",
+  firstAddDoneTitle: "Ensimmäinen tilauksesi on lisätty!",
+  firstAddDoneBody: "Saat muistutuksen ennen jokaista veloitusta. Lisää muut kohdasta ”{add}”.",
+  firstAddCta: "Lisää ensimmäinen tilaus",
 };

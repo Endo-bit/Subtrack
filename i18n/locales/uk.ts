@@ -418,4 +418,11 @@ export const uk: Strings = {
   whatsNewBadge: "Нове",
   tutorialSkip: "Пропустити",
   tutorialNext: "Далі",
+  firstAddStep1: "КРОК 1 З 2",
+  firstAddStep2: "Крок 2 з 2: перевірте й додайте",
+  firstAddStep2Body: "Перевірте тариф, ціну й дату початку оплати, потім натисніть «Додати» внизу. Згодом це можна змінити.",
+  firstAddSave: "Додати",
+  firstAddDoneTitle: "Першу підписку додано!",
+  firstAddDoneBody: "Перед кожним списанням прийде нагадування. Інші додавайте кнопкою «{add}».",
+  firstAddCta: "Додати першу підписку",
 };

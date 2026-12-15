@@ -11,6 +11,8 @@ type Props = {
   onDone: () => void;
   /** 'full' on first launch and from Settings; 'whatsNew' shows only the newer features. */
   mode?: 'full' | 'whatsNew';
+  /** The last button's label; on first launch it leads into adding the first subscription. */
+  finishLabel?: string;
 };
 
 type SlideId = 'overview' | 'reminders' | 'remaining' | 'split' | 'hike' | 'privacy';
@@ -27,7 +29,7 @@ type Slide = {
  * 'whatsNew' mode) once to existing users after an update. Each slide pairs the explanation with
  * a small mock of the actual screen, so people know what to look for and where.
  */
-export function TutorialSlides({ onDone, mode = 'full' }: Props) {
+export function TutorialSlides({ onDone, mode = 'full', finishLabel }: Props) {
   const { t, currency, locale } = useSubTrack();
   const [step, setStep] = useState(0);
   const all: Record<SlideId, Slide> = {
@@ -128,7 +130,7 @@ export function TutorialSlides({ onDone, mode = 'full' }: Props) {
           onPress={() => (isLast ? onDone() : setStep((s) => s + 1))}
           accessibilityRole="button"
         >
-          <Text style={styles.ctaText}>{isLast ? t.start : t.tutorialNext}</Text>
+          <Text style={styles.ctaText}>{isLast ? (finishLabel ?? t.start) : t.tutorialNext}</Text>
         </Pressable>
       </View>
     </View>

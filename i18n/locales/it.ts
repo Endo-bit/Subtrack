@@ -418,4 +418,11 @@ export const it: Strings = {
   whatsNewBadge: "Novità",
   tutorialSkip: "Salta",
   tutorialNext: "Avanti",
+  firstAddStep1: "PASSO 1 DI 2",
+  firstAddStep2: "Passo 2 di 2: controlla e aggiungi",
+  firstAddStep2Body: "Controlla piano, prezzo e data da cui paghi, poi tocca «Aggiungi» in basso. Potrai modificarlo dopo.",
+  firstAddSave: "Aggiungi",
+  firstAddDoneTitle: "Il tuo primo abbonamento è dentro!",
+  firstAddDoneBody: "Riceverai un promemoria prima di ogni addebito. Aggiungi gli altri con «{add}».",
+  firstAddCta: "Aggiungi il primo abbonamento",
 };

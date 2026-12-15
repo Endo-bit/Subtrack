@@ -418,4 +418,11 @@ export const ja: Strings = {
   whatsNewBadge: "新機能",
   tutorialSkip: "スキップ",
   tutorialNext: "次へ",
+  firstAddStep1: "ステップ 1 / 2",
+  firstAddStep2: "ステップ 2 / 2：確認して登録",
+  firstAddStep2Body: "プランと料金、支払いが始まった日を確認して、いちばん下の「登録する」をタップしてください。あとから変更できます。",
+  firstAddSave: "登録する",
+  firstAddDoneTitle: "1件目を登録しました！",
+  firstAddDoneBody: "請求日の前に通知でお知らせします。ほかのサブスクも「{add}」から登録できます。",
+  firstAddCta: "最初の1件を登録する",
 };

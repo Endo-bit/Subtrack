@@ -418,4 +418,11 @@ export const ko: Strings = {
   whatsNewBadge: "새 기능",
   tutorialSkip: "건너뛰기",
   tutorialNext: "다음",
+  firstAddStep1: "1 / 2단계",
+  firstAddStep2: "2 / 2단계: 확인하고 등록",
+  firstAddStep2Body: "요금제, 가격, 결제를 시작한 날짜를 확인한 뒤 맨 아래 ‘등록’을 누르세요. 나중에 바꿀 수 있어요.",
+  firstAddSave: "등록",
+  firstAddDoneTitle: "첫 구독을 등록했어요!",
+  firstAddDoneBody: "결제일 전에 알림으로 알려드려요. 다른 구독은 ‘{add}’에서 등록하세요.",
+  firstAddCta: "첫 구독 등록하기",
 };

@@ -418,4 +418,11 @@ export const pt: Strings = {
   whatsNewBadge: "Novo",
   tutorialSkip: "Pular",
   tutorialNext: "Próximo",
+  firstAddStep1: "PASSO 1 DE 2",
+  firstAddStep2: "Passo 2 de 2: confira e adicione",
+  firstAddStep2Body: "Confira o plano, o preço e a data em que começou a pagar, e toque em “Adicionar” embaixo. Dá para mudar depois.",
+  firstAddSave: "Adicionar",
+  firstAddDoneTitle: "Sua primeira assinatura foi adicionada!",
+  firstAddDoneBody: "Você recebe um lembrete antes de cada cobrança. Adicione as outras em “{add}”.",
+  firstAddCta: "Adicionar minha primeira assinatura",
 };

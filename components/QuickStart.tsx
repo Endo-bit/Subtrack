@@ -29,6 +29,7 @@ export function QuickStart({ onPick, onBrowse, onSkip }: Props) {
     <View style={styles.wrap}>
       <LinearGradient colors={['#100C09', '#1D140E']} style={styles.card}>
         <ScrollView contentContainerStyle={styles.content}>
+          <Text style={styles.step}>{t.firstAddStep1}</Text>
           <Text style={styles.title}>{t.quickStartTitle}</Text>
           <Text style={styles.body}>{t.quickStartBody}</Text>
           <PopularServicesGrid onPick={onPick} variant="onDark" />
@@ -48,6 +49,7 @@ const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: '#08080F' },
   card: { flex: 1 },
   content: { padding: 32, paddingTop: 96, gap: 14 },
+  step: { color: theme.accent, fontSize: 14, fontWeight: '800', letterSpacing: 0.5 },
   title: { fontSize: 36, fontWeight: '600', letterSpacing: -0.5, color: '#FFFFFF', lineHeight: 42 },
   body: {
     fontSize: 18,

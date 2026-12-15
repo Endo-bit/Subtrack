@@ -418,4 +418,11 @@ export const cs: Strings = {
   whatsNewBadge: "Novinka",
   tutorialSkip: "Přeskočit",
   tutorialNext: "Další",
+  firstAddStep1: "KROK 1 ZE 2",
+  firstAddStep2: "Krok 2 ze 2: zkontrolujte a přidejte",
+  firstAddStep2Body: "Zkontrolujte tarif, cenu a datum, od kdy platíte, a dole klepněte na „Přidat“. Později to můžete změnit.",
+  firstAddSave: "Přidat",
+  firstAddDoneTitle: "První předplatné je přidané!",
+  firstAddDoneBody: "Před každou platbou dostanete připomínku. Další přidáte tlačítkem „{add}“.",
+  firstAddCta: "Přidat první předplatné",
 };

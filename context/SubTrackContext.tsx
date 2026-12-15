@@ -714,9 +714,9 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
    * correctly on every render.
    */
   const changeCurrency = useCallback(
-    async (code: CurrencyCode): Promise<'ok' | 'requires-pro' | 'rates-unavailable'> => {
+    async (code: CurrencyCode): Promise<'ok' | 'rates-unavailable'> => {
+      // Free for everyone: amounts are converted once here, not by the Pro-only live `convert`.
       if (code === state.currency) return 'ok';
-      if (!state.isPro && code !== 'EUR' && code !== 'USD') return 'requires-pro';
 
       // "Real-time" per the user's own request — always try a fresh rate rather than settling
       // for whatever was cached up to 12h ago, but fall back to the cache if the fetch fails so
@@ -755,7 +755,7 @@ export const [SubTrackProvider, useSubTrack] = createContextHook(() => {
       }));
       return 'ok';
     },
-    [state.currency, state.isPro, state.exchangeRates],
+    [state.currency, state.exchangeRates],
   );
 
   // Rates are fetched for everyone, not just Pro: the preset catalogue is priced in EUR, so

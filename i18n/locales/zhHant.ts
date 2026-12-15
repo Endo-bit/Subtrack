@@ -418,4 +418,11 @@ export const zhHant: Strings = {
   whatsNewBadge: "新功能",
   tutorialSkip: "略過",
   tutorialNext: "下一步",
+  firstAddStep1: "第 1 步，共 2 步",
+  firstAddStep2: "第 2 步，共 2 步：確認並新增",
+  firstAddStep2Body: "確認方案、價格和開始付費的日期，然後點一下最下方的「新增」。之後也可以修改。",
+  firstAddSave: "新增",
+  firstAddDoneTitle: "第一個訂閱已新增！",
+  firstAddDoneBody: "每次扣款前都會提醒你。其他訂閱可透過「{add}」新增。",
+  firstAddCta: "新增第一個訂閱",
 };

@@ -418,4 +418,11 @@ export const ru: Strings = {
   whatsNewBadge: "Новое",
   tutorialSkip: "Пропустить",
   tutorialNext: "Далее",
+  firstAddStep1: "ШАГ 1 ИЗ 2",
+  firstAddStep2: "Шаг 2 из 2: проверьте и добавьте",
+  firstAddStep2Body: "Проверьте тариф, цену и дату начала оплаты, затем нажмите «Добавить» внизу. Позже это можно изменить.",
+  firstAddSave: "Добавить",
+  firstAddDoneTitle: "Первая подписка добавлена!",
+  firstAddDoneBody: "Перед каждым списанием придёт напоминание. Остальные добавляйте кнопкой «{add}».",
+  firstAddCta: "Добавить первую подписку",
 };
