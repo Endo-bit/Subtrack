@@ -1,74 +1,91 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "plans": {
     "netflix-standard": {
-      "EUR": 13.99,
+      "EUR": 15.99,
       "USD": 19.99,
-      "JPY": 1590
+      "JPY": 1790
     },
     "netflix-premium": {
-      "EUR": 17.99,
+      "EUR": 21.99,
       "USD": 26.99,
-      "JPY": 2290
+      "JPY": 2590
     },
     "spotify-individual": {
-      "EUR": 10.99,
-      "JPY": 1080
+      "EUR": 12.99,
+      "JPY": 1080,
+      "USD": 12.99
     },
     "spotify-duo": {
-      "EUR": 14.99
+      "EUR": 17.99,
+      "USD": 18.99,
+      "JPY": 1480
     },
     "spotify-family": {
-      "EUR": 17.99,
-      "USD": 19.99
+      "EUR": 21.99,
+      "USD": 21.99,
+      "JPY": 1880
     },
     "amazon-prime-prime": {
       "EUR": 8.99,
-      "JPY": 600
+      "JPY": 600,
+      "USD": 14.99
     },
     "amazon-prime-prime-video": {
       "EUR": 4.99
     },
     "disney-standard": {
-      "EUR": 8.99,
-      "USD": 11.99,
+      "EUR": 10.99,
+      "USD": 12.49,
       "JPY": 1250
     },
     "disney-premium": {
-      "EUR": 11.99,
-      "USD": 18.99,
+      "EUR": 15.99,
+      "USD": 21.49,
       "JPY": 1670
     },
     "apple-tv-default": {
-      "EUR": 9.99
+      "EUR": 9.99,
+      "USD": 14.99,
+      "JPY": 1200
     },
     "apple-music-default": {
-      "EUR": 10.99
+      "EUR": 10.99,
+      "USD": 11.99,
+      "JPY": 1180
     },
     "youtube-premium-default": {
-      "EUR": 12.99
+      "EUR": 14.99,
+      "USD": 15.99,
+      "JPY": 1280
     },
     "icloud-50gb": {
-      "EUR": 0.99
+      "EUR": 0.99,
+      "JPY": 180
     },
     "icloud-200gb": {
-      "EUR": 2.99
+      "EUR": 2.99,
+      "JPY": 540
     },
     "icloud-2tb": {
-      "EUR": 9.99
+      "EUR": 9.99,
+      "JPY": 1800
     },
     "chatgpt-go": {
       "EUR": 8,
-      "USD": 8
+      "USD": 8,
+      "JPY": 1400
     },
     "chatgpt-plus": {
-      "EUR": 20,
-      "USD": 20
+      "EUR": 23,
+      "USD": 20,
+      "JPY": 3000
     },
     "chatgpt-pro": {
       "EUR": 200,
-      "USD": 200
+      "USD": 200,
+      "JPY": 30000
     },
     "chatgpt-business": {
       "EUR": 25,
@@ -79,7 +96,9 @@
       "USD": 240
     },
     "gemini-default": {
-      "EUR": 21.99
+      "EUR": 21.99,
+      "USD": 19.99,
+      "JPY": 2900
     },
     "claude-pro": {
       "EUR": 20,
@@ -208,31 +227,43 @@
       "EUR": 0
     },
     "crunchyroll-default": {
-      "EUR": 6.99
+      "EUR": 8.99,
+      "USD": 9.99
     },
     "hbo-max-default": {
       "EUR": 9.99
     },
     "apple-one-individual": {
-      "EUR": 16.95
+      "EUR": 19.95,
+      "USD": 21.95,
+      "JPY": 1350
     },
     "apple-one-family": {
-      "EUR": 22.95
+      "EUR": 25.95
     },
     "ps-plus-default": {
-      "EUR": 8.99
+      "EUR": 9.99,
+      "USD": 10.99,
+      "JPY": 850
     },
     "xbox-gp-core": {
-      "EUR": 6.99
+      "EUR": 8.99,
+      "USD": 9.99,
+      "JPY": 850
     },
     "xbox-gp-pc": {
-      "EUR": 9.99
+      "EUR": 12.99,
+      "USD": 13.99,
+      "JPY": 1300
     },
     "xbox-gp-ultimate": {
-      "EUR": 12.99
+      "EUR": 20.99,
+      "USD": 22.99,
+      "JPY": 1550
     },
     "nintendo-online-default": {
-      "EUR": 3.99
+      "EUR": 3.99,
+      "JPY": 400
     },
     "ea-play-default": {
       "EUR": 3.99
@@ -319,7 +350,8 @@
       "EUR": 13.99
     },
     "discord-default": {
-      "EUR": 9.99
+      "EUR": 9.99,
+      "USD": 9.99
     },
     "strava-default": {
       "EUR": 7.99
